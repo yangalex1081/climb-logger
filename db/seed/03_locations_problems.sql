@@ -1,0 +1,38 @@
+-- =============================================================================
+-- Climb Logger  --  db/seed/03_locations_problems.sql
+-- =============================================================================
+-- Purpose   : Seed rows for locations, problems, and tags.
+-- Owner     : Peijie Ma (pm3688)
+-- Tables    : LOCATION, PROBLEM, TAG, PROBLEM_TAG
+-- Run after : all of db/schema/, then db/seed/01 and db/seed/02
+--             (PROBLEM rows reference LOCATION rows in this file and
+--              GRADE rows from db/seed/02)
+-- Rules     : M1 rules 11-17 (PROBLEM, TAG, PROBLEM_TAG)
+-- Notes     : Reserved IDs (README): LocationID 1-10, ProblemID 1-40, TagID
+--             1-12.
+--             At least 10 realistic rows per table.
+--             LocationType is 'gym' or 'outdoor crag'. Style is one of
+--             boulder / sport / trad, and the GradeID must suit the style:
+--             boulder -> a VScale grade, sport/trad -> a YDS/French grade.
+--             RemovedDate >= SetDate; NULL RemovedDate means the problem is
+--             still up, and outdoor problems may have both dates NULL.
+--             Tag vocabulary is shared: crimp, sloper, overhang, and so on.
+--             Heads up for db/seed/04: Chenyue's sessions can only hold
+--             attempts on problems at the SAME location (rule 8), and dated
+--             on or before any RemovedDate (rule 15) -- tell them which
+--             problems you removed and when.
+--
+-- Import order -- what ./db/reset.sh runs, from the repo root:
+--   1. db/schema/*.sql   (sorted: 01 -> 04)
+--   2. db/seed/*.sql     (sorted: 01 -> 04)
+--   3. db/advanced/*.sql (sorted by name)
+--   db/queries/*.sql is NOT imported by reset.sh -- run those by hand.
+--
+-- Fresh-import test, BEFORE every push:
+--   git pull  &&  ./db/reset.sh      <- must finish with zero errors
+--
+-- Only Peijie Ma edits this file. Pull before you start writing.
+-- =============================================================================
+
+-- Write your SQL for this file below this line.
+-- (Intentionally empty -- all SQL in this repo is written by the team.)

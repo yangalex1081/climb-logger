@@ -1,0 +1,40 @@
+-- =============================================================================
+-- Climb Logger  --  db/advanced/peijie.sql
+-- =============================================================================
+-- Purpose   : Advanced feature owned by Peijie Ma -- a trigger, function,
+--             stored procedure or CHECK constraint.
+-- Owner     : Peijie Ma (pm3688)
+-- Tables    : primarily LOCATION, PROBLEM, TAG, PROBLEM_TAG; may touch others
+--             if the rule spans tables
+-- Run after : all of db/schema/ and all of db/seed/ (reset.sh handles this)
+-- Rules     : see the Enforcement table in README.md
+-- Notes     : MySQL/MariaDB has no ASSERTION. Milestone 1 already set the plan:
+--             a TRIGGER for rule 8 (an attempt's problem must be at its
+--             session's location) plus CHECK constraints for the value-list,
+--             range and date-order rules. That is already two different
+--             types, so the requirement is met -- coordinate in chat so we
+--             do not write the same one twice.
+--             Still unclaimed if you want a procedure or function: rule 6
+--             (a session must keep >= 1 attempt), rule 9's sequential
+--             numbering, rule 15 (no attempt in a session dated after the
+--             problem's RemovedDate), rule 23's if-and-only-if.
+--             reset.sh runs these AFTER db/seed/, so any CHECK you add must
+--             already be satisfied by every seed row, and a trigger will not
+--             fire for rows that were inserted before it existed.
+--             db/export.sh dumps with --routines --triggers, so whatever you
+--             create here lands in COMMANDS.sql automatically.
+--
+-- Import order -- what ./db/reset.sh runs, from the repo root:
+--   1. db/schema/*.sql   (sorted: 01 -> 04)
+--   2. db/seed/*.sql     (sorted: 01 -> 04)
+--   3. db/advanced/*.sql (sorted by name)
+--   db/queries/*.sql is NOT imported by reset.sh -- run those by hand.
+--
+-- Fresh-import test, BEFORE every push:
+--   git pull  &&  ./db/reset.sh      <- must finish with zero errors
+--
+-- Only Peijie Ma edits this file. Pull before you start writing.
+-- =============================================================================
+
+-- Write your SQL for this file below this line.
+-- (Intentionally empty -- all SQL in this repo is written by the team.)

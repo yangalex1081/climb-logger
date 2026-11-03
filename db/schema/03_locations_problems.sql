@@ -1,0 +1,33 @@
+-- =============================================================================
+-- Climb Logger  --  db/schema/03_locations_problems.sql
+-- =============================================================================
+-- Purpose   : Table definitions for gyms/crags, the problems set there, and
+--             problem tags.
+-- Owner     : Peijie Ma (pm3688)
+-- Tables    : LOCATION, PROBLEM, TAG, PROBLEM_TAG
+-- Run after : db/schema/01_users_gear.sql, db/schema/02_grades_goals.sql
+--             (PROBLEM.GradeID -> GRADE.GradeID)
+-- Rules     : M1 rules 11-17 (PROBLEM, TAG, PROBLEM_TAG)
+-- Notes     : PROBLEM_TAG uses a composite primary key (ProblemID, TagID);
+--             define
+--             PROBLEM and TAG before it inside this same file. That composite
+--             PK is what stops a problem carrying the same tag twice (rule 17).
+--             LocationType is 'gym' or 'outdoor crag'.
+--             PROBLEM.Style in (boulder, sport, trad) (rule 12);
+--             RemovedDate >= SetDate, both nullable (rule 14);
+--             TagName is unique (rule 17).
+--
+-- Import order -- what ./db/reset.sh runs, from the repo root:
+--   1. db/schema/*.sql   (sorted: 01 -> 04)
+--   2. db/seed/*.sql     (sorted: 01 -> 04)
+--   3. db/advanced/*.sql (sorted by name)
+--   db/queries/*.sql is NOT imported by reset.sh -- run those by hand.
+--
+-- Fresh-import test, BEFORE every push:
+--   git pull  &&  ./db/reset.sh      <- must finish with zero errors
+--
+-- Only Peijie Ma edits this file. Pull before you start writing.
+-- =============================================================================
+
+-- Write your SQL for this file below this line.
+-- (Intentionally empty -- all SQL in this repo is written by the team.)

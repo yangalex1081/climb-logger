@@ -1,0 +1,35 @@
+-- =============================================================================
+-- Climb Logger  --  db/schema/04_sessions_attempts.sql
+-- =============================================================================
+-- Purpose   : Table definitions for climbing sessions and the individual
+--             attempts in them.
+-- Owner     : Chenyue Han (ch5085)
+-- Tables    : SESSION, ATTEMPT
+-- Run after : db/schema/01 through db/schema/03
+--             (SESSION.UserID -> USER, SESSION.LocationID -> LOCATION,
+--              ATTEMPT.ProblemID -> PROBLEM)
+-- Rules     : M1 rules 4-10 (SESSION, ATTEMPT) and 15 (removed problems)
+-- Notes     : ATTEMPT is the deepest child in the schema -- every other table
+--             must
+--             already exist before this file runs.
+--             Feeling is an integer 1-5 (rule 5); Outcome in (flash, send,
+--             fall, project) (rule 10).
+--             (SessionID, ProblemID, AttemptNumber) must be UNIQUE (rule 9).
+--             Rule 6 (a session must keep >= 1 attempt) and rule 8 (the
+--             attempt's problem must be at the session's location) cannot be
+--             done with keys -- see db/advanced/.
+--
+-- Import order -- what ./db/reset.sh runs, from the repo root:
+--   1. db/schema/*.sql   (sorted: 01 -> 04)
+--   2. db/seed/*.sql     (sorted: 01 -> 04)
+--   3. db/advanced/*.sql (sorted by name)
+--   db/queries/*.sql is NOT imported by reset.sh -- run those by hand.
+--
+-- Fresh-import test, BEFORE every push:
+--   git pull  &&  ./db/reset.sh      <- must finish with zero errors
+--
+-- Only Chenyue Han edits this file. Pull before you start writing.
+-- =============================================================================
+
+-- Write your SQL for this file below this line.
+-- (Intentionally empty -- all SQL in this repo is written by the team.)

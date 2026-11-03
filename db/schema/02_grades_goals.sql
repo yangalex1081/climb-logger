@@ -1,0 +1,32 @@
+-- =============================================================================
+-- Climb Logger  --  db/schema/02_grades_goals.sql
+-- =============================================================================
+-- Purpose   : Table definitions for the grading system and the goals climbers
+--             set.
+-- Owner     : Kushaal Latupalli (krl6958)
+-- Tables    : GRADE, GOAL
+-- Run after : db/schema/01_users_gear.sql  (GOAL.UserID -> USER.UserID)
+-- Rules     : M1 rules 13 (grade per style), 21-24 (GOAL)
+-- Notes     : GRADE is a parent of both PROBLEM (db/schema/03) and GOAL, so
+--             define
+--             GRADE before GOAL in this file.
+--             A GRADE row only carries the scales that apply to it, so VScale,
+--             YDS and FrenchGrade are all nullable (rule 13).
+--             GOAL: Status in (active, achieved, abandoned) (rule 22);
+--             AchievedDate non-null IF AND ONLY IF Status = 'achieved'
+--             (rule 23 -- both directions); TargetDate >= CreatedAt (rule 24).
+--
+-- Import order -- what ./db/reset.sh runs, from the repo root:
+--   1. db/schema/*.sql   (sorted: 01 -> 04)
+--   2. db/seed/*.sql     (sorted: 01 -> 04)
+--   3. db/advanced/*.sql (sorted by name)
+--   db/queries/*.sql is NOT imported by reset.sh -- run those by hand.
+--
+-- Fresh-import test, BEFORE every push:
+--   git pull  &&  ./db/reset.sh      <- must finish with zero errors
+--
+-- Only Kushaal Latupalli edits this file. Pull before you start writing.
+-- =============================================================================
+
+-- Write your SQL for this file below this line.
+-- (Intentionally empty -- all SQL in this repo is written by the team.)

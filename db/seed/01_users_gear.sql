@@ -1,0 +1,34 @@
+-- =============================================================================
+-- Climb Logger  --  db/seed/01_users_gear.sql
+-- =============================================================================
+-- Purpose   : Seed rows for the climber and equipment tables.
+-- Owner     : Alex Yang (way9227)
+-- Tables    : USER, GEAR, USER_GEAR
+-- Run after : all of db/schema/01 through db/schema/04
+-- Rules     : M1 rules 1-3 (USER), 18-20 (GEAR / USER_GEAR)
+-- Notes     : Reserved IDs (README): UserID 1-12, GearID 1-15, UserGearID 1-20.
+--             At least 10 realistic rows per table.
+--             Every USER needs an Email; Phone may be NULL (rule 1).
+--             Usernames and Emails must not repeat (rule 2).
+--             Weight in kg, Height and Wingspan in cm, all positive; leaving
+--             some NULL is realistic, since sign-up does not ask for them.
+--             GearType examples: shoes, harness, chalk bag. Cost is the
+--             catalog price in dollars, >= 0.
+--             RetiredDate >= PurchaseDate, or NULL if still in use (rule 20).
+--             Give at least one climber two copies of the same GEAR row --
+--             it demonstrates rule 19 and the USER_GEAR design.
+--
+-- Import order -- what ./db/reset.sh runs, from the repo root:
+--   1. db/schema/*.sql   (sorted: 01 -> 04)
+--   2. db/seed/*.sql     (sorted: 01 -> 04)
+--   3. db/advanced/*.sql (sorted by name)
+--   db/queries/*.sql is NOT imported by reset.sh -- run those by hand.
+--
+-- Fresh-import test, BEFORE every push:
+--   git pull  &&  ./db/reset.sh      <- must finish with zero errors
+--
+-- Only Alex Yang edits this file. Pull before you start writing.
+-- =============================================================================
+
+-- Write your SQL for this file below this line.
+-- (Intentionally empty -- all SQL in this repo is written by the team.)

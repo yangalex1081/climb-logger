@@ -1,0 +1,34 @@
+-- =============================================================================
+-- Climb Logger  --  db/schema/01_users_gear.sql
+-- =============================================================================
+-- Purpose   : Table definitions for the climber and equipment side of the
+--             schema.
+-- Owner     : Alex Yang (way9227)
+-- Tables    : USER, GEAR, USER_GEAR
+-- Run after : nothing -- this is the first file reset.sh imports.
+-- Rules     : M1 rules 1-3 (USER), 18-20 (GEAR / USER_GEAR)
+-- Notes     : USER_GEAR is the bridge table between USER and GEAR, so both
+--             parents
+--             must be defined above it inside this same file.
+--             Email is required and unique; Username is unique (rules 1-2).
+--             Phone, Weight, Height and Wingspan are NULLABLE -- sign-up does
+--             not collect the body stats (see docs/ui.md). Units: kg and cm.
+--             Age is not stored; it is derived from DOB.
+--             USER_GEAR is one owned COPY per row, so (GearID, UserID) must
+--             NOT be unique -- a climber can own two of the same shoe (rule
+--             19).
+--
+-- Import order -- what ./db/reset.sh runs, from the repo root:
+--   1. db/schema/*.sql   (sorted: 01 -> 04)
+--   2. db/seed/*.sql     (sorted: 01 -> 04)
+--   3. db/advanced/*.sql (sorted by name)
+--   db/queries/*.sql is NOT imported by reset.sh -- run those by hand.
+--
+-- Fresh-import test, BEFORE every push:
+--   git pull  &&  ./db/reset.sh      <- must finish with zero errors
+--
+-- Only Alex Yang edits this file. Pull before you start writing.
+-- =============================================================================
+
+-- Write your SQL for this file below this line.
+-- (Intentionally empty -- all SQL in this repo is written by the team.)

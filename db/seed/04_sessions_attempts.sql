@@ -1,0 +1,36 @@
+-- =============================================================================
+-- Climb Logger  --  db/seed/04_sessions_attempts.sql
+-- =============================================================================
+-- Purpose   : Seed rows for climbing sessions and attempts.
+-- Owner     : Chenyue Han (ch5085)
+-- Tables    : SESSION, ATTEMPT
+-- Run after : all of db/schema/, then db/seed/01 through db/seed/03
+--             (SESSION rows reference USER and LOCATION rows;
+--              ATTEMPT rows reference SESSION and PROBLEM rows)
+-- Rules     : M1 rules 4-10 (SESSION, ATTEMPT) and 15 (removed problems)
+-- Notes     : Reserved IDs (README): SessionID 1-30, AttemptID 1-100.
+--             At least 10 realistic rows per table.
+--             Feeling is 1-5 (rule 5); Outcome is flash / send / fall /
+--             project (rule 10).
+--             EVERY session needs at least one attempt (rule 6).
+--             Each attempt's problem must be at its session's location
+--             (rule 8), and the session date must not be after that
+--             problem's RemovedDate (rule 15) -- check db/seed/03 first.
+--             AttemptNumber restarts at 1 for each (Session, Problem) and
+--             counts up with no gaps (rule 9).
+--             A climber may log more than one session on the same date.
+--
+-- Import order -- what ./db/reset.sh runs, from the repo root:
+--   1. db/schema/*.sql   (sorted: 01 -> 04)
+--   2. db/seed/*.sql     (sorted: 01 -> 04)
+--   3. db/advanced/*.sql (sorted by name)
+--   db/queries/*.sql is NOT imported by reset.sh -- run those by hand.
+--
+-- Fresh-import test, BEFORE every push:
+--   git pull  &&  ./db/reset.sh      <- must finish with zero errors
+--
+-- Only Chenyue Han edits this file. Pull before you start writing.
+-- =============================================================================
+
+-- Write your SQL for this file below this line.
+-- (Intentionally empty -- all SQL in this repo is written by the team.)

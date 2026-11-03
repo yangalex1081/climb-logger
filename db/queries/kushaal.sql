@@ -1,0 +1,32 @@
+-- =============================================================================
+-- Climb Logger  --  db/queries/kushaal.sql
+-- =============================================================================
+-- Purpose   : Report and app queries owned by Kushaal Latupalli.
+-- Owner     : Kushaal Latupalli (krl6958)
+-- Tables    : any table (joins across the whole schema are expected)
+-- Run after : a successful ./db/reset.sh (schema + seed + advanced all loaded)
+-- Rules     : screens these queries back (M2): Home dashboard, Progress trends,
+--             Goals
+--             list, Create/Update Goal
+-- Notes     : Not imported by reset.sh. Run these by hand in phpMyAdmin's SQL
+--             tab
+--             or with `mysql climb_logger < db/queries/<you>.sql` once reset.sh
+--             has succeeded. Comment what question each query answers and
+--             which report line or app screen it supports -- the screens you
+--             own are listed in docs/ui.md. db/export.sh appends this file to
+--             COMMANDS.sql, since mysqldump does not capture queries.
+--
+-- Import order -- what ./db/reset.sh runs, from the repo root:
+--   1. db/schema/*.sql   (sorted: 01 -> 04)
+--   2. db/seed/*.sql     (sorted: 01 -> 04)
+--   3. db/advanced/*.sql (sorted by name)
+--   db/queries/*.sql is NOT imported by reset.sh -- run those by hand.
+--
+-- Fresh-import test, BEFORE every push:
+--   git pull  &&  ./db/reset.sh      <- must finish with zero errors
+--
+-- Only Kushaal Latupalli edits this file. Pull before you start writing.
+-- =============================================================================
+
+-- Write your SQL for this file below this line.
+-- (Intentionally empty -- all SQL in this repo is written by the team.)

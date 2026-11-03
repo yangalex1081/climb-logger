@@ -1,0 +1,45 @@
+# Secrets -- never commit a real .env (.env.example is the tracked template)
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+vendor/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Database dumps -- generated artifacts, regenerate with ./db/export.sh
+db/backups/*.sql
+!db/backups/.gitkeep
+# If the team decides COMMANDS.sql should be tracked, uncomment this:
+# !db/backups/COMMANDS.sql
+
+# macOS / editor junk
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Local scratch files -- keep experiments out of the shared repo
+scratch/
+scratch.sql
+*.scratch
+*.scratch.sql
+*.local.sql
+*.tmp
+*.bak
+*.orig
+notes-local.md
+TODO.local.md
+
+# Editor / IDE settings
+.idea/
+.vscode/
+*.sublime-workspace
