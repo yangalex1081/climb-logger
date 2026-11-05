@@ -32,3 +32,44 @@
 
 -- Write your SQL for this file below this line.
 -- (Intentionally empty -- all SQL in this repo is written by the team.)
+
+CREATE TABLE `USER`(
+    UserID INT NOT NULL,
+    Username VARCHAR(50) NOT NULL,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Email VARCHAR(100) NOT NULL,
+    DOB DATE NOT NULL,
+    Phone VARCHAR(20),
+    `Weight` DECIMAL (4, 1),
+    Height INT,
+    Wingspan INT,
+    CONSTRAINT pk_user PRIMARY KEY (UserID),
+    CONSTRAINT uq_user_username UNIQUE (Username),
+    CONSTRAINT uq_user_email UNIQUE (Email),
+    CONSTRAINT chk_user_weight CHECK (`Weight` > 0),
+    CONSTRAINT chk_user_height CHECK (Height > 0),
+    CONSTRAINT chk_user_wingspan CHECK (Wingspan > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE GEAR(
+    GearID INT NOT NULL,
+    GearType VARCHAR(30) NOT NULL, -- shoes, harness, chalk bag
+    Brand VARCHAR(50) NOT NULL,
+    Model VARCHAR(50) NOT NULL,
+    Cost DECIMAL(6, 2),
+    CONSTRAINT pk_gear PRIMARY KEY (GearID),
+    CONSTRAINT chk_gear_cost CHECK (Cost >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE USER_GEAR(
+    UserGearID INT NOT NULL,
+    UserID INT NOT NULL,
+    GearID INT NOT NULL,
+    PurchaseDate DATE NOT NULL,
+    RetiredDate DATE,
+    CONSTRAINT pk_user_gear PRIMARY KEY (UserGearID),
+    CONSTRAINT fk_user_gear_user FOREIGN KEY (UserID) REFERENCES `USER`(UserID) ON DELETE CASCADE,
+    CONSTRAINT fk_user_gear_gear FOREIGN KEY (GearID) REFERENCES GEAR(GearID),
+    CONSTRAINT chk_user_gear_retireddate CHECK (RetiredDate IS NULL OR RetiredDate >= PurchaseDate)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
