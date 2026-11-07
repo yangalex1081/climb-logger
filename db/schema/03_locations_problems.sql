@@ -1,33 +1,40 @@
--- =============================================================================
--- Climb Logger  --  db/schema/03_locations_problems.sql
--- =============================================================================
--- Purpose   : Table definitions for gyms/crags, the problems set there, and
---             problem tags.
--- Owner     : Peijie Ma (pm3688)
--- Tables    : LOCATION, PROBLEM, TAG, PROBLEM_TAG
--- Run after : db/schema/01_users_gear.sql, db/schema/02_grades_goals.sql
---             (PROBLEM.GradeID -> GRADE.GradeID)
--- Rules     : M1 rules 11-17 (PROBLEM, TAG, PROBLEM_TAG)
--- Notes     : PROBLEM_TAG uses a composite primary key (ProblemID, TagID);
---             define
---             PROBLEM and TAG before it inside this same file. That composite
---             PK is what stops a problem carrying the same tag twice (rule 17).
---             LocationType is 'gym' or 'outdoor crag'.
---             PROBLEM.Style in (boulder, sport, trad) (rule 12);
---             RemovedDate >= SetDate, both nullable (rule 14);
---             TagName is unique (rule 17).
---
--- Import order -- what ./db/reset.sh runs, from the repo root:
---   1. db/schema/*.sql   (sorted: 01 -> 04)
---   2. db/seed/*.sql     (sorted: 01 -> 04)
---   3. db/advanced/*.sql (sorted by name)
---   db/queries/*.sql is NOT imported by reset.sh -- run those by hand.
---
--- Fresh-import test, BEFORE every push:
---   git pull  &&  ./db/reset.sh      <- must finish with zero errors
---
--- Only Peijie Ma edits this file. Pull before you start writing.
--- =============================================================================
+-- Owner: Peijie Ma (pm3688)
+-- GRADE must be created before PROBLEM.
 
--- Write your SQL for this file below this line.
--- (Intentionally empty -- all SQL in this repo is written by the team.)
+CREATE TABLE LOCATION (
+    LocationID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    LocationType VARCHAR(20) NOT NULL,
+    Street VARCHAR(150),
+    City VARCHAR(100),
+    State VARCHAR(100),
+    Country VARCHAR(100),
+    Phone VARCHAR(30),
+    Email VARCHAR(254)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE PROBLEM (
+    ProblemID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    LocationID INT NOT NULL,
+    GradeID INT NOT NULL,
+    Name VARCHAR(100) NOT NULL,
+    Style VARCHAR(10) NOT NULL,
+    Colour VARCHAR(30),
+    SetDate DATE,
+    RemovedDate DATE,
+    FOREIGN KEY (LocationID) REFERENCES LOCATION (LocationID),
+    FOREIGN KEY (GradeID) REFERENCES GRADE (GradeID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE TAG (
+    TagID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    TagName VARCHAR(50) NOT NULL UNIQUE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE PROBLEM_TAG (
+    ProblemID INT NOT NULL,
+    TagID INT NOT NULL,
+    PRIMARY KEY (ProblemID, TagID),
+    FOREIGN KEY (ProblemID) REFERENCES PROBLEM (ProblemID),
+    FOREIGN KEY (TagID) REFERENCES TAG (TagID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
