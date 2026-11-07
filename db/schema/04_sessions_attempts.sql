@@ -32,4 +32,55 @@
 -- =============================================================================
 
 -- Write your SQL for this file below this line.
--- (Intentionally empty -- all SQL in this repo is written by the team.)
+
+-- -----------------------------------------------------------------------------
+-- SESSION: one climbing session by one user at one location (rule 4).
+-- Several sessions on the same date are allowed, so SessionDate is not unique.
+-- Rule 6 (>= 1 attempt per session) cannot be a key; see db/advanced/.
+-- -----------------------------------------------------------------------------
+CREATE TABLE `SESSION` (
+    SessionID    INT          NOT NULL,
+    UserID       INT          NOT NULL,
+    LocationID   INT          NOT NULL,
+    SessionDate  DATE         NOT NULL,
+    Feeling      TINYINT      NOT NULL,
+    SessionNotes TEXT         NULL,
+    CONSTRAINT pk_session PRIMARY KEY (SessionID),
+    CONSTRAINT fk_session_user
+        FOREIGN KEY (UserID) REFERENCES `USER` (UserID),
+    CONSTRAINT fk_session_location
+        FOREIGN KEY (LocationID) REFERENCES LOCATION (LocationID),
+    CONSTRAINT chk_session_feeling
+        CHECK (Feeling BETWEEN 1 AND 5),                       -- rule 5
+    INDEX idx_session_user_date (UserID, SessionDate),         -- Session History
+    INDEX idx_session_location (LocationID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- -----------------------------------------------------------------------------
+-- ATTEMPT: one try on one problem inside one session (rule 7).
+-- Deleting a session deletes its attempts (the app deletes a whole session
+-- rather than its last attempt). Deleting a problem is blocked while attempts
+-- reference it -- removed problems are kept via RemovedDate (rule 15).
+-- Rule 8 (problem is at the session's location) is a trigger in db/advanced/.
+-- -----------------------------------------------------------------------------
+CREATE TABLE ATTEMPT (
+    AttemptID     INT         NOT NULL,
+    SessionID     INT         NOT NULL,
+    ProblemID     INT         NOT NULL,
+    AttemptNumber INT         NOT NULL,
+    Outcome       VARCHAR(10) NOT NULL,
+    AttemptNotes  TEXT        NULL,
+    CONSTRAINT pk_attempt PRIMARY KEY (AttemptID),
+    CONSTRAINT fk_attempt_session
+        FOREIGN KEY (SessionID) REFERENCES `SESSION` (SessionID)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_attempt_problem
+        FOREIGN KEY (ProblemID) REFERENCES PROBLEM (ProblemID),
+    CONSTRAINT uq_attempt_session_problem_number
+        UNIQUE (SessionID, ProblemID, AttemptNumber),          -- rule 9
+    CONSTRAINT chk_attempt_number
+        CHECK (AttemptNumber >= 1),                            -- rule 9
+    CONSTRAINT chk_attempt_outcome
+        CHECK (Outcome IN ('flash', 'send', 'fall', 'project')), -- rule 10
+    INDEX idx_attempt_problem (ProblemID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
