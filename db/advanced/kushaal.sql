@@ -1,39 +1,81 @@
 -- =============================================================================
 -- Climb Logger  --  db/advanced/kushaal.sql
 -- =============================================================================
--- Purpose   : Advanced feature owned by Kushaal Latupalli -- a trigger,
---             function, stored procedure or CHECK constraint.
+-- Purpose   : Keep goal styles and their shared grades compatible.
 -- Owner     : Kushaal Latupalli (krl6958)
--- Tables    : primarily GRADE, GOAL; may touch others if the rule spans tables
+-- Tables    : GRADE, GOAL (PROBLEM also references GRADE)
 -- Run after : all of db/schema/ and all of db/seed/ (reset.sh handles this)
--- Rules     : see the Enforcement table in README.md
--- Notes     : MySQL/MariaDB has no ASSERTION. Milestone 1 already set the plan:
---             a TRIGGER for rule 8 (an attempt's problem must be at its
---             session's location) plus CHECK constraints for the value-list,
---             range and date-order rules. That is already two different
---             types, so the requirement is met -- coordinate in chat so we
---             do not write the same one twice.
---             Still unclaimed if you want a procedure or function: rule 6
---             (a session must keep >= 1 attempt), rule 9's sequential
---             numbering, rule 15 (no attempt in a session dated after the
---             problem's RemovedDate), rule 23's if-and-only-if.
---             reset.sh runs these AFTER db/seed/, so any CHECK you add must
---             already be satisfied by every seed row, and a trigger will not
---             fire for rows that were inserted before it existed.
---             db/export.sh dumps with --routines --triggers, so whatever you
---             create here lands in COMMANDS.sql automatically.
---
--- Import order -- what ./db/reset.sh runs, from the repo root:
---   1. db/schema/*.sql   (sorted: 01 -> 04)
---   2. db/seed/*.sql     (sorted: 01 -> 04)
---   3. db/advanced/*.sql (sorted by name)
---   db/queries/*.sql is NOT imported by reset.sh -- run those by hand.
---
--- Fresh-import test, BEFORE every push:
---   git pull  &&  ./db/reset.sh      <- must finish with zero errors
---
--- Only Kushaal Latupalli edits this file. Pull before you start writing.
+-- Rules     : Rule 13 (grade scale per style) and the goal creation date
+--             shown read-only in the Milestone 2 Update Goal screen.
+-- Notes     : The schema already checks grade labels, goal status,
+--             achievement dates, and target dates. These triggers apply to
+--             writes made after the seed data has loaded.
 -- =============================================================================
 
--- Write your SQL for this file below this line.
--- (Intentionally empty -- all SQL in this repo is written by the team.)
+DROP TRIGGER IF EXISTS trg_goal_bi_grade_style;
+DROP TRIGGER IF EXISTS trg_goal_bu_rules;
+DROP TRIGGER IF EXISTS trg_grade_bu_keep_scale;
+
+DELIMITER //
+
+-- Boulder goals use V-scale grades. Sport and trad goals use route grades.
+-- Lock the grade during validation so a concurrent edit cannot change its
+-- scale before the goal write finishes. The FK handles a missing grade.
+CREATE TRIGGER trg_goal_bi_grade_style
+BEFORE INSERT ON GOAL
+FOR EACH ROW
+BEGIN
+    DECLARE grade_is_boulder BOOLEAN DEFAULT NULL;
+
+    SELECT VScale IS NOT NULL INTO grade_is_boulder
+      FROM GRADE WHERE GradeID = NEW.GradeID
+      LOCK IN SHARE MODE;
+
+    IF (NEW.TargetStyle = 'boulder' AND NOT grade_is_boulder)
+       OR (NEW.TargetStyle IN ('sport', 'trad') AND grade_is_boulder) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'GOAL grade must match the target style';
+    END IF;
+END//
+
+CREATE TRIGGER trg_goal_bu_rules
+BEFORE UPDATE ON GOAL
+FOR EACH ROW
+BEGIN
+    DECLARE grade_is_boulder BOOLEAN DEFAULT NULL;
+
+    IF NEW.CreatedAt <> OLD.CreatedAt THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'GOAL.CreatedAt cannot be changed';
+    END IF;
+
+    IF NEW.GradeID <> OLD.GradeID OR NEW.TargetStyle <> OLD.TargetStyle THEN
+        SELECT VScale IS NOT NULL INTO grade_is_boulder
+          FROM GRADE WHERE GradeID = NEW.GradeID
+          LOCK IN SHARE MODE;
+
+        IF (NEW.TargetStyle = 'boulder' AND NOT grade_is_boulder)
+           OR (NEW.TargetStyle IN ('sport', 'trad') AND grade_is_boulder) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'GOAL grade must match the target style';
+        END IF;
+    END IF;
+END//
+
+-- Labels can be corrected within the same scale. A referenced grade cannot
+-- switch between boulder and route scales because its users keep their style.
+-- Use locking reads to see references committed after this transaction began.
+CREATE TRIGGER trg_grade_bu_keep_scale
+BEFORE UPDATE ON GRADE
+FOR EACH ROW
+BEGIN
+    IF (NEW.VScale IS NULL) <> (OLD.VScale IS NULL) THEN
+        IF EXISTS (SELECT 1 FROM GOAL WHERE GradeID = OLD.GradeID LOCK IN SHARE MODE)
+           OR EXISTS (SELECT 1 FROM PROBLEM WHERE GradeID = OLD.GradeID LOCK IN SHARE MODE) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Cannot change the scale of a grade used by a goal or problem';
+        END IF;
+    END IF;
+END//
+
+DELIMITER ;
