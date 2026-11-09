@@ -184,3 +184,71 @@ JOIN `SESSION` s ON s.SessionID = a.SessionID
 JOIN PROBLEM p   ON p.ProblemID = a.ProblemID
 WHERE p.LocationID <> s.LocationID
    OR (p.RemovedDate IS NOT NULL AND s.SessionDate > p.RemovedDate);
+
+-- =============================================================================
+-- EDIT AND DELETE (Session Detail screen)
+-- =============================================================================
+-- Each one runs inside a transaction and ends with ROLLBACK, like Q2 and Q5, so
+-- running this file does not change the data; the app COMMITs instead.
+
+-- Q13. Edit a session: only Feeling and SessionNotes can change. SessionDate
+-- and LocationID are fixed once attempts exist, because rules 8 and 15 were
+-- checked against them when each attempt was saved. UserID in the WHERE keeps
+-- a climber from editing someone else's session. Feeling 1-5 is the CHECK
+-- chk_session_feeling (rule 5).
+START TRANSACTION;
+UPDATE `SESSION`
+SET Feeling = 4,
+    SessionNotes = 'Sent Pinch Point after three sessions on it. Fingers sore.'
+WHERE SessionID = @session_id
+  AND UserID = @user_id;
+SELECT SessionID, SessionDate, Feeling, SessionNotes
+FROM `SESSION`
+WHERE SessionID = @session_id;
+ROLLBACK;
+
+-- Q14. Edit an attempt: only Outcome and AttemptNotes can change. Changing
+-- SessionID, ProblemID or AttemptNumber is refused by trg_attempt_bu_rules.
+-- Outcome must be flash/send/fall/project (CHECK chk_attempt_outcome, rule 10).
+-- The join on SESSION keeps the edit to the signed-in climber's own attempts.
+SET @attempt_id = 97;           -- attempt 1 on Pinch Point in session 29
+START TRANSACTION;
+UPDATE ATTEMPT a
+JOIN `SESSION` s ON s.SessionID = a.SessionID
+SET a.Outcome = 'project',
+    a.AttemptNotes = 'Worked the crux moves before the real go.'
+WHERE a.AttemptID = @attempt_id
+  AND s.UserID = @user_id;
+SELECT AttemptID, ProblemID, AttemptNumber, Outcome, AttemptNotes
+FROM ATTEMPT
+WHERE AttemptID = @attempt_id;
+ROLLBACK;
+
+-- Q15. Delete an attempt. Only the latest attempt on a problem in a session
+-- can go (no gaps, rule 9), and never the last attempt left in the session
+-- (rule 6) -- trg_attempt_bd_keep_last refuses both. The app only shows the
+-- delete button on the latest attempt for each problem.
+SET @attempt_id = 98;           -- attempt 2 (the latest) on Pinch Point, session 29
+START TRANSACTION;
+DELETE a
+FROM ATTEMPT a
+JOIN `SESSION` s ON s.SessionID = a.SessionID
+WHERE a.AttemptID = @attempt_id
+  AND s.UserID = @user_id;
+SELECT AttemptID, ProblemID, AttemptNumber, Outcome
+FROM ATTEMPT
+WHERE SessionID = @session_id
+ORDER BY AttemptID;
+ROLLBACK;
+
+-- Q16. Delete a whole session. Its attempts go with it through
+-- ON DELETE CASCADE on fk_attempt_session, which is also how a session's last
+-- attempt is removed (rule 6). The count afterwards must be 0.
+START TRANSACTION;
+DELETE FROM `SESSION`
+WHERE SessionID = @session_id
+  AND UserID = @user_id;
+SELECT COUNT(*) AS AttemptsLeftForSession
+FROM ATTEMPT
+WHERE SessionID = @session_id;
+ROLLBACK;
