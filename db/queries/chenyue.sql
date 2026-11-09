@@ -29,4 +29,158 @@
 -- =============================================================================
 
 -- Write your SQL for this file below this line.
--- (Intentionally empty -- all SQL in this repo is written by the team.)
+
+-- Parameters: set these first (mysql client / phpMyAdmin SQL tab keep them for
+-- the whole session). The values match rows in the seed data.
+SET @user_id    = 1;            -- the signed-in climber
+SET @session_id = 29;           -- a session at location 1 (VITAL Brooklyn)
+SET @problem_id = 4;            -- Pinch Point, at location 1
+
+-- =============================================================================
+-- NEW SESSION (screen)
+-- =============================================================================
+
+-- Q1. Location picker: every gym / crag the climber can choose, A-Z.
+SELECT LocationID, Name, LocationType, City, State
+FROM LOCATION
+ORDER BY Name;
+
+-- Q2. Save a new session TOGETHER with its first attempt (rule 6). IDs are not
+-- auto-numbered, so the next free ID is looked up. Runs inside a transaction
+-- and ends with ROLLBACK so running this file does not change the data; the
+-- app COMMITs instead. The triggers in db/advanced/chenyue.sql check rules 8,
+-- 9 and 15 on the attempt.
+START TRANSACTION;
+SET @new_session = (SELECT COALESCE(MAX(SessionID), 0) + 1 FROM `SESSION`);
+SET @new_attempt = (SELECT COALESCE(MAX(AttemptID), 0) + 1 FROM ATTEMPT);
+INSERT INTO `SESSION` (SessionID, UserID, LocationID, SessionDate, Feeling, SessionNotes)
+VALUES (@new_session, @user_id, 2, '2026-11-08', 4, 'Evening session at Gowanus.');
+INSERT INTO ATTEMPT (AttemptID, SessionID, ProblemID, AttemptNumber, Outcome, AttemptNotes)
+VALUES (@new_attempt, @new_session, 5, 1, 'send', NULL);
+SELECT s.SessionID, l.Name AS Location, s.SessionDate, s.Feeling, a.ProblemID, a.AttemptNumber, a.Outcome
+FROM `SESSION` s
+JOIN LOCATION l ON l.LocationID = s.LocationID
+JOIN ATTEMPT a  ON a.SessionID = s.SessionID
+WHERE s.SessionID = @new_session;
+ROLLBACK;
+
+-- =============================================================================
+-- ADD ATTEMPT (screen)
+-- =============================================================================
+
+-- Q3. Problem picker: only CURRENT problems (RemovedDate IS NULL) at the
+-- session's location (rules 8, 15). Boulders show VScale; sport and trad show
+-- YDS, or FrenchGrade when there is no YDS (rule 13).
+SELECT p.ProblemID, p.Name, p.Style, p.Colour,
+       CASE WHEN p.Style = 'boulder' THEN g.VScale
+            ELSE COALESCE(g.YDS, g.FrenchGrade) END AS Grade
+FROM `SESSION` s
+JOIN PROBLEM p ON p.LocationID = s.LocationID
+JOIN GRADE g   ON g.GradeID = p.GradeID
+WHERE s.SessionID = @session_id
+  AND p.RemovedDate IS NULL
+ORDER BY p.Style, Grade, p.Name;
+
+-- Q4. AttemptNumber is filled in automatically (rule 9): the next number for
+-- this session and problem, 1 when there is no attempt yet.
+SELECT COALESCE(MAX(AttemptNumber), 0) + 1 AS NextAttemptNumber
+FROM ATTEMPT
+WHERE SessionID = @session_id AND ProblemID = @problem_id;
+
+-- Q5. Save the attempt (transaction + ROLLBACK for the same reason as Q2).
+START TRANSACTION;
+SET @new_attempt = (SELECT COALESCE(MAX(AttemptID), 0) + 1 FROM ATTEMPT);
+SET @next_no = (SELECT COALESCE(MAX(AttemptNumber), 0) + 1 FROM ATTEMPT
+                WHERE SessionID = @session_id AND ProblemID = @problem_id);
+INSERT INTO ATTEMPT (AttemptID, SessionID, ProblemID, AttemptNumber, Outcome, AttemptNotes)
+VALUES (@new_attempt, @session_id, @problem_id, @next_no, 'fall', 'Test attempt');
+SELECT AttemptID, ProblemID, AttemptNumber, Outcome
+FROM ATTEMPT
+WHERE SessionID = @session_id AND ProblemID = @problem_id
+ORDER BY AttemptNumber;
+ROLLBACK;
+
+-- =============================================================================
+-- SESSION DETAIL (screen)
+-- =============================================================================
+
+-- Q6. Header: date, location, feeling, notes, and the three counts. Everything
+-- is counted from ATTEMPT rows -- nothing is stored twice. "Sends" are flash
+-- or send.
+SELECT s.SessionID, s.SessionDate, l.Name AS Location, s.Feeling, s.SessionNotes,
+       COUNT(a.AttemptID)                                   AS Attempts,
+       COALESCE(SUM(a.Outcome IN ('flash', 'send')), 0)     AS Sends,
+       COUNT(DISTINCT a.ProblemID)                          AS DistinctProblems
+FROM `SESSION` s
+JOIN LOCATION l ON l.LocationID = s.LocationID
+LEFT JOIN ATTEMPT a ON a.SessionID = s.SessionID
+WHERE s.SessionID = @session_id
+GROUP BY s.SessionID, s.SessionDate, l.Name, s.Feeling, s.SessionNotes;
+
+-- Q7. Attempt list in the order they were made.
+SELECT a.AttemptID, p.Name AS Problem, p.Style,
+       CASE WHEN p.Style = 'boulder' THEN g.VScale
+            ELSE COALESCE(g.YDS, g.FrenchGrade) END AS Grade,
+       a.AttemptNumber, a.Outcome, a.AttemptNotes
+FROM ATTEMPT a
+JOIN PROBLEM p ON p.ProblemID = a.ProblemID
+JOIN GRADE g   ON g.GradeID = p.GradeID
+WHERE a.SessionID = @session_id
+ORDER BY a.AttemptID;
+
+-- =============================================================================
+-- SESSION HISTORY (screen)
+-- =============================================================================
+
+-- Q8. A climber's sessions, newest first, with the same counts as Session
+-- Detail. Several sessions on one date are ordered by SessionID.
+SELECT s.SessionID, s.SessionDate, l.Name AS Location, s.Feeling,
+       COUNT(a.AttemptID)                               AS Attempts,
+       COALESCE(SUM(a.Outcome IN ('flash', 'send')), 0) AS Sends,
+       COUNT(DISTINCT a.ProblemID)                      AS DistinctProblems
+FROM `SESSION` s
+JOIN LOCATION l ON l.LocationID = s.LocationID
+LEFT JOIN ATTEMPT a ON a.SessionID = s.SessionID
+WHERE s.UserID = @user_id
+GROUP BY s.SessionID, s.SessionDate, l.Name, s.Feeling
+ORDER BY s.SessionDate DESC, s.SessionID DESC;
+
+-- Q9. Same list filtered to one location and a date range (the History
+-- filters). Change the three values to try it.
+SELECT s.SessionID, s.SessionDate, l.Name AS Location, s.Feeling,
+       COUNT(a.AttemptID) AS Attempts
+FROM `SESSION` s
+JOIN LOCATION l ON l.LocationID = s.LocationID
+LEFT JOIN ATTEMPT a ON a.SessionID = s.SessionID
+WHERE s.UserID = @user_id
+  AND s.LocationID = 1
+  AND s.SessionDate BETWEEN '2026-10-01' AND '2026-11-30'
+GROUP BY s.SessionID, s.SessionDate, l.Name, s.Feeling
+ORDER BY s.SessionDate DESC, s.SessionID DESC;
+
+-- =============================================================================
+-- REPORT queries
+-- =============================================================================
+
+-- Q10. Progression on one problem across sessions: how many tries it took each
+-- time and how it ended (the "several falls, then the send" story).
+SELECT s.SessionDate, a.AttemptNumber, a.Outcome
+FROM ATTEMPT a
+JOIN `SESSION` s ON s.SessionID = a.SessionID
+WHERE s.UserID = @user_id AND a.ProblemID = @problem_id
+ORDER BY s.SessionDate, s.SessionID, a.AttemptNumber;
+
+-- Q11. Rule 6 check: sessions with no attempts. Must return zero rows.
+SELECT s.SessionID
+FROM `SESSION` s
+LEFT JOIN ATTEMPT a ON a.SessionID = s.SessionID
+WHERE a.AttemptID IS NULL;
+
+-- Q12. Rules 8 and 15 check: attempts at the wrong location, or in a session
+-- dated after the problem was removed. Must return zero rows.
+SELECT a.AttemptID
+FROM ATTEMPT a
+JOIN `SESSION` s ON s.SessionID = a.SessionID
+JOIN PROBLEM p   ON p.ProblemID = a.ProblemID
+WHERE p.LocationID <> s.LocationID
+   OR (p.RemovedDate IS NOT NULL AND s.SessionDate > p.RemovedDate);
