@@ -37,4 +37,81 @@
 -- =============================================================================
 
 -- Write your SQL for this file below this line.
--- (Intentionally empty -- all SQL in this repo is written by the team.)
+--
+-- Feature type: TRIGGER (the team's CHECKs cover the other type).
+-- Enforces the Milestone 2 account rules (docs/ui.md):
+--   * USER.DOB cannot be in the future.
+--   * USER_GEAR.PurchaseDate cannot be in the future.
+-- Why a trigger and not a CHECK: MariaDB rejects CURDATE() inside a CHECK
+-- constraint (it is non-deterministic), so "not after today" has to be
+-- checked when the row is written. BEFORE INSERT and BEFORE UPDATE both
+-- fire, so an edit cannot sneak a future date in either.
+-- Seed rows are all dated on or before 2026-11-08; triggers do not re-check
+-- rows inserted before they were created anyway.
+
+DELIMITER //
+
+CREATE TRIGGER trg_user_dob_ins
+BEFORE INSERT ON `USER`
+FOR EACH ROW
+BEGIN
+    IF NEW.DOB > CURDATE() THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'USER.DOB cannot be in the future';
+    END IF;
+END//
+
+CREATE TRIGGER trg_user_dob_upd
+BEFORE UPDATE ON `USER`
+FOR EACH ROW
+BEGIN
+    IF NEW.DOB > CURDATE() THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'USER.DOB cannot be in the future';
+    END IF;
+END//
+
+CREATE TRIGGER trg_user_gear_purchase_ins
+BEFORE INSERT ON USER_GEAR
+FOR EACH ROW
+BEGIN
+    IF NEW.PurchaseDate > CURDATE() THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'USER_GEAR.PurchaseDate cannot be in the future';
+    END IF;
+END//
+
+CREATE TRIGGER trg_user_gear_purchase_upd
+BEFORE UPDATE ON USER_GEAR
+FOR EACH ROW
+BEGIN
+    IF NEW.PurchaseDate > CURDATE() THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'USER_GEAR.PurchaseDate cannot be in the future';
+    END IF;
+END//
+
+DELIMITER ;
+
+-- -----------------------------------------------------------------------------
+-- Tests for the report screenshots. Run these BY HAND in phpMyAdmin -- they
+-- are commented out because the rejected ones raise errors, which would stop
+-- reset.sh. Expected results are noted on each line.
+-- -----------------------------------------------------------------------------
+-- SHOW TRIGGERS;                                               -- lists all 4
+--
+-- -- Rejected: DOB in the future -> ERROR 1644 'USER.DOB cannot be in the future'
+-- INSERT INTO `USER` (UserID, Username, FirstName, LastName, Email, DOB)
+-- VALUES (13, 'timetraveller', 'Tim', 'Future', 'tim@future.com', '2099-01-01');
+--
+-- -- Rejected: editing an existing DOB into the future -> ERROR 1644
+-- UPDATE `USER` SET DOB = '2099-01-01' WHERE UserID = 1;
+--
+-- -- Rejected: gear bought in the future -> ERROR 1644
+-- INSERT INTO USER_GEAR (UserGearID, UserID, GearID, PurchaseDate)
+-- VALUES (21, 1, 1, '2099-01-01');
+--
+-- -- Accepted: a valid past date goes through, then clean it up
+-- INSERT INTO USER_GEAR (UserGearID, UserID, GearID, PurchaseDate)
+-- VALUES (21, 1, 1, '2026-11-01');
+-- DELETE FROM USER_GEAR WHERE UserGearID = 21;
