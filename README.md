@@ -352,27 +352,58 @@ Links between areas just use the agreed file names — for example Session Detai
 
 **Start now, no waiting:** reread your own `db/queries/<you>.sql` — every query your screens need is already in there, and turning each one into a PDO prepared statement is most of the work. Peijie can write `grants.sql` today. The host can install ngrok today. Anyone can draft their report section today.
 
-### Deadlines — each person on their own
+### Checklist — each person on their own
 
-"Screens done" means Retrieve, Add, Update and Delete for your tables all work through the app, each form shows the database's error message when one of our triggers or CHECKs refuses a row, and it is pushed.
+Tick your own boxes (`- [ ]` → `- [x]`) in the same commit as the work, so this list is always the current status. "Screens done" means Retrieve, Add, Update and Delete for your tables all work through the app, each form shows the database's error message when one of our triggers or CHECKs refuses a row, and it is pushed.
 
-| Person | Your own work | Hard deadline |
-| --- | --- | --- |
-| **Alex** | `PasswordHash` (`schema.md` → schema → seed) + app skeleton | **Tue Nov 24, 11:59pm** — the only deadline others wait on |
-| | `accounts/` + `gear/` screens done (delete = remove a gear copy entered by mistake; retire = set `RetiredDate`) | Wed Nov 25, 11:59pm |
-| | Report §2b, §2c, §4 + your §2d paragraph and snippet, sent to Kushaal · fresh-clone deploy test following `app/README.md` word for word | Sat Nov 28, 12:00pm |
-| **Chenyue** | `sessions/` screens done, including sort by date + **CSV export** and New Session saved with its first attempt in one transaction | Wed Nov 25, 11:59pm |
-| | `docs/erd.png` redone with `PasswordHash` | Fri Nov 27, 11:59pm |
-| | Report §1 (ERD + schema statements) + your §2d paragraph and snippet, sent to Kushaal | Sat Nov 28, 12:00pm |
-| **Peijie** | `db/security/grants.sql` pushed: `climb_app` (SELECT, INSERT, UPDATE, DELETE on the 11 tables only) + one account per developer | Wed Nov 25, 11:59pm |
-| | `locations/` + `problems/` screens done, including **search by name + filter by type** | Wed Nov 25, 11:59pm |
-| | Report §2a, §3 + your §2d paragraph and snippet, sent to Kushaal | Sat Nov 28, 12:00pm |
-| **Kushaal** | `home/` + `goals/` screens done | Wed Nov 25, 11:59pm |
-| | Your §2d paragraph and snippet · report template with the five section headings ready for the others to drop into | Sat Nov 28, 12:00pm |
-| | Report assembled from everyone's sections and **submitted** | Sun Nov 29, 11:59pm |
-| **Host** (open) | ngrok installed; app reachable at the ngrok link from a teammate's laptop | Wed Nov 25, 11:59pm |
-| | Pulled everyone's work, `./db/reset.sh` clean, `grants.sql` applied, `APP_DB_USER=climb_app`, `APP_DEBUG=0` | Fri Nov 27, 11:59pm |
-| **Everyone** | Peer evaluation form submitted (individual, link in the handout) | Sun Nov 29, 11:59pm |
+**Group**
+
+- [ ] **Host chosen** and named in this README — **Tue Nov 24**
+- [ ] **Integration call:** full walkthrough over the host's ngrok link + concurrency test with screenshots (see below) — **Sat Nov 28, afternoon**
+- [ ] **Everyone has read the assembled report** — **Sun Nov 29**
+
+**Alex**
+
+- [x] `PasswordHash` column (`schema.md` → schema → seed) and AUTO_INCREMENT IDs on USER, GEAR, USER_GEAR — Tue Nov 24 (`655f54b`)
+- [x] App skeleton: login, sign up, log out, layout + tab bar, a placeholder page in every folder, `app/README.md` run instructions — **Tue Nov 24, 11:59pm**, the only deadline others wait on (`655f54b`)
+- [ ] `accounts/profile_edit.php` — Edit profile (Update) — Wed Nov 25, 11:59pm
+- [ ] `gear/add.php` — Add gear (Add; shows the purchase-date trigger's message) — Wed Nov 25, 11:59pm
+- [ ] Retire gear (Update: set `RetiredDate`) and remove gear (Delete: a copy entered by mistake) — Wed Nov 25, 11:59pm
+- [ ] Report §2b, §2c, §4 + §2d paragraph and snippet, sent to Kushaal — Sat Nov 28, 12:00pm
+- [ ] Fresh-clone deploy test, following `app/README.md` word for word — Sat Nov 28, 12:00pm
+
+**Chenyue**
+
+- [ ] AUTO_INCREMENT on `SESSION.SessionID` and `ATTEMPT.AttemptID` in `db/schema/04_sessions_attempts.sql`, so the app can insert without picking IDs — Wed Nov 25, 11:59pm
+- [ ] `sessions/` screens done, including sort by date + **CSV export**, and New Session saved with its first attempt in one transaction — Wed Nov 25, 11:59pm
+- [ ] `docs/erd.png` redone with `PasswordHash` — Fri Nov 27, 11:59pm
+- [ ] Report §1 (ERD + schema statements) + §2d paragraph and snippet, sent to Kushaal — Sat Nov 28, 12:00pm
+- [ ] Concurrency test write-up (two browsers + two laptops, screenshots) — Sat Nov 28, at the call
+
+**Peijie**
+
+- [ ] `db/security/grants.sql` pushed: `climb_app` (SELECT, INSERT, UPDATE, DELETE on the 11 tables only) + one account per developer — Wed Nov 25, 11:59pm
+- [ ] `locations/` + `problems/` screens done, including **search by name + filter by type** — Wed Nov 25, 11:59pm
+- [ ] Report §2a, §3 + §2d paragraph and snippet, sent to Kushaal — Sat Nov 28, 12:00pm
+
+**Kushaal**
+
+- [ ] `home/` + `goals/` screens done — Wed Nov 25, 11:59pm
+- [ ] Report template with the five section headings, ready for the others to drop into — Sat Nov 28, 12:00pm
+- [ ] §2d paragraph and snippet, plus everyone's §2d compiled — Sat Nov 28, 12:00pm
+- [ ] Report assembled from everyone's sections and **submitted** — Sun Nov 29, 11:59pm
+
+**Host** (whoever is chosen)
+
+- [ ] ngrok installed; app reachable at the ngrok link from a teammate's laptop — Wed Nov 25, 11:59pm
+- [ ] Pulled everyone's work, `./db/reset.sh` clean, `grants.sql` applied, `APP_DB_USER=climb_app`, `APP_DEBUG=0` — Fri Nov 27, 11:59pm
+
+**Everyone, individually**
+
+- [ ] Alex — peer evaluation submitted — Sun Nov 29, 11:59pm
+- [ ] Chenyue — peer evaluation submitted — Sun Nov 29, 11:59pm
+- [ ] Peijie — peer evaluation submitted — Sun Nov 29, 11:59pm
+- [ ] Kushaal — peer evaluation submitted — Sun Nov 29, 11:59pm
 
 Thanksgiving (Nov 26–27) has no deadlines except the ERD and the host's setup, both small. If your screens slip past Wednesday, use those two days and say so in the chat — but no new features after Wednesday.
 
