@@ -74,7 +74,7 @@ Why the two associative entities exist: **PROBLEM_TAG** resolves a plain M:N rel
 
 ![Climb Logger ERD](erd.png)
 
-*Placeholder — the final ERD image goes at `docs/erd.png`. Not committed yet.*
+*`erd.png` was added Nov 9 from the Milestone 1 diagram and matches the schema above. It has to be redone once `USER.PasswordHash` is added for Milestone 4 (Chenyue, by Sat Nov 28) — the final report needs the final ERD.*
 
 ## File ownership
 

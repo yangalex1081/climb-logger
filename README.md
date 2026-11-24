@@ -36,17 +36,19 @@ climb-logger/
     seed/               <- sample rows, same four files and owners
     advanced/           <- triggers / functions / procedures / CHECKs, one per person
     queries/            <- report + app queries, one file per person
+    security/           <- GRANT / REVOKE for the app and developer DB accounts (Milestone 4, Peijie)
     backups/            <- generated dumps and COMMANDS.sql (gitignored)
     reset.sh            <- rebuild your local DB from this repo
     export.sh           <- host only: produce the report deliverables
-  app/
-    README.md           <- web app, Milestone 4, stack TBD
+  app/                  <- Milestone 4 web app: PHP 8 + PDO on XAMPP's Apache
+    README.md           <- stack, one folder per person, how to run it
   docs/
-    schema.md           <- final relational schema + ERD placeholder
+    schema.md           <- final relational schema + relationship list
+    erd.png             <- final ERD (added Nov 9; redo when PasswordHash lands)
     screenshots/        <- DESC and SELECT COUNT(*) screenshots for the report
 ```
 
-Every `.sql` file currently holds only a comment header (purpose, owner, tables, what it depends on, and the fresh-import reminder). **All SQL is written by us** — nothing in this repo is generated.
+Every `.sql` file starts with a comment header (purpose, owner, tables, what it depends on, and the fresh-import reminder); as of Nov 9 all sixteen schema, seed, advanced and query files are written. **All SQL is written by us** — nothing in this repo is generated.
 
 ## Environments
 
@@ -57,6 +59,8 @@ There are two kinds of database, and the difference matters:
 **Production (host only).** One teammate is the **host**. They run the "production" database on their laptop: the one we take report screenshots from, the one `COMMANDS.sql` is exported from, and the one the demo runs against. It is built the same way, from this repo, so there is nothing special in it — "production" just means *the copy we point at for deliverables*.
 
 Production lives on the host's laptop, so **nobody else connects to it directly** — there is no shared server, and we are not opening MySQL to the network. Everyone else works against their own local DB and shares work by pushing `.sql` files. The only path from your machine into production is: commit → push → host pulls → host runs `reset.sh`.
+
+**Milestone 4 keeps this model.** The final app has to run against **one shared database** that several users hit at the same time — the M4 spec says four synced local copies do not count. The host's laptop is that one database: it runs the app on Apache and the database on MySQL, and shares the app publicly with `ngrok http 80` (the course's XAMPP hosting guide). Everyone who opens the ngrok link — from any browser, laptop or phone — reads and writes the same database at the same time. Your local XAMPP database stays the disposable sandbox you build and test against; nobody connects to the host's MySQL directly. **Who hosts is still open** — see [Milestone 4](#milestone-4--final-deliverable).
 
 ## Setup
 
@@ -241,9 +245,16 @@ MySQL/MariaDB **does not support `ASSERTION`**, so advanced features must come f
 | `UNIQUE` constraints | `Username`, `Email`, `TagName`, and (`SessionID`, `ProblemID`, `AttemptNumber`) (rules 2, 9, 17) |
 | **Trigger** | **Rule 8** — an Attempt's Problem must be at its Session's Location. Keys cannot express this. |
 
-Still unclaimed, if someone wants a third type (a procedure or function would add variety): rule 6 (a Session must keep ≥1 Attempt), rule 9's sequential-from-1 numbering, rule 15 (no attempt in a session dated after the problem's `RemovedDate`), and rule 23's if-and-only-if between `Status` and `AchievedDate` — which can also be written as a single `CHECK`.
+**What was actually built (Milestone 3, all pushed by Nov 9).** Two types are in use — triggers and CHECKs — so the two-types requirement is met.
 
-Say in the group chat which one you are taking, and note it in your `db/advanced/<name>.sql` header. `export.sh` dumps with `--routines --triggers --events`, so whatever you create lands in `COMMANDS.sql` automatically.
+| Owner | File | Type | What it enforces |
+| --- | --- | --- | --- |
+| Alex | `db/advanced/alex.sql` | 4 triggers | `USER.DOB` and `USER_GEAR.PurchaseDate` cannot be in the future (M2 validation; `CURDATE()` is not allowed inside a CHECK), on INSERT and on UPDATE |
+| Chenyue | `db/advanced/chenyue.sql` | 3 triggers | On ATTEMPT insert: rule 8 (problem is at the session's location), rule 15 (not after the problem's `RemovedDate`), rule 9 (next sequential `AttemptNumber`). On update: only `Outcome` and `AttemptNotes` may change. On delete: rule 6, the last attempt of a session cannot be deleted |
+| Kushaal | `db/advanced/kushaal.sql` | 3 triggers | Rule 13 for goals: a boulder goal targets a V-scale grade and a sport/trad goal a route grade, on insert and update; a GRADE row that is referenced cannot switch scale |
+| Peijie | `db/advanced/peijie.sql` | 3 CHECKs | `LocationType` value list, `PROBLEM.Style` value list (rule 12), `RemovedDate >= SetDate` (rule 14) |
+
+More CHECKs live in the schema files themselves (`Feeling`, `Status`, `AchievedDate` iff achieved, `TargetDate`, grade scale, positive body stats, `RetiredDate >= PurchaseDate`). `export.sh` dumps with `--routines --triggers --events`, so all of it lands in `COMMANDS.sql` automatically. For Milestone 4 every one of these has to be reachable from a screen in the app and written up in the report — see below.
 
 ## Host workflow
 
@@ -267,12 +278,107 @@ The host produces every deliverable from the production DB:
 
 ## Milestone 3
 
-**Deadline: Monday, November 9, 11:59pm.**
+**Deadline was Monday, November 9, 11:59pm.** Status as of Nov 24:
 
-- [ ] **Hosting line** — where the database is hosted: MySQL (MariaDB) hosted locally via XAMPP, managed through phpMyAdmin, on the host's laptop.
-- [ ] **`DESC` + `SELECT COUNT(*)` screenshots for every table** — all 11.
-- [ ] **Sample data for every table** — the rows themselves, ≥10 per table.
-- [ ] **All SQL commands** — `db/backups/COMMANDS.sql` from `./db/export.sh`.
-- [ ] **Names and NetIDs** — Alex Yang (way9227), Chenyue Han (ch5085), Peijie Ma (pm3688), Kushaal Latupalli (krl6958).
+- [x] **All SQL written and pushed** — schema, seed, advanced and queries for all four areas, last commit `9a6fdae` on Nov 9.
+- [x] **ERD** — `docs/erd.png`, added Nov 9.
+- [ ] **Report deliverables** (hosting line, `DESC` + `COUNT(*)` screenshots for all 11 tables, sample rows, `COMMANDS.sql`, names and NetIDs) are not tracked in the repo. `docs/screenshots/` is still empty — whoever hosted, commit the screenshots there so they are not lost.
 
-Internal target: everything pushed and integration-tested by **Sunday Nov 8**, so there is a day of slack before the deadline.
+## Milestone 4 — final deliverable
+
+**Deadline: Monday, November 30, 11:59pm. No late submissions.** Internal deadline is **Sunday Nov 29**; the official day is slack only. The handout is the Milestone 4 PDF — drop it in `docs/Milestone_4.pdf` next to M1 and M2.
+
+### Decisions (confirm in the group chat on Tue Nov 24)
+
+- **Stack: PHP 8 + PDO, served by XAMPP's Apache, plain HTML/CSS/JS.** Everyone already runs XAMPP, the course's hosting guide is written for Apache + ngrok, and PHP's `password_hash` and `$_SESSION` cover the security requirements with no new tooling. Details in [`app/README.md`](app/README.md).
+- **Hosting: one teammate's laptop, via XAMPP + ngrok** — the setup in the course's *XAMPP Hosting Guide*. That laptop runs Apache (the app) and MySQL (the single shared database), and `ngrok http 80` gives everyone a public link to the same running app. Free, no new accounts beyond ngrok, and the M3 triggers already run on XAMPP's MariaDB. Free cloud MySQL was ruled out: Aiven's free MySQL plan closed to new services on Nov 6, and TiDB and free shared hosts do not support triggers.
+- **Host: still open — decide in the chat today.** Pick whoever's laptop will reliably be on, charged and online for the Nov 28 test and the grading window. The host's jobs are listed under [Host for Milestone 4](#host-for-milestone-4).
+- **Passwords: `USER` gets `PasswordHash VARCHAR(255) NOT NULL`.** The app cannot authenticate without it. Alex changes `docs/schema.md` first, then `db/schema/01_users_gear.sql`, then seeds every user with a bcrypt hash of the demo password `climb123`. Chenyue redoes `docs/erd.png` to match, because the report needs the *final* ERD and schema statements.
+
+### What the grader checks, and who covers it
+
+| Requirement (M4 spec) | How we meet it | Owner |
+| --- | --- | --- |
+| Retrieve, Add, Update, Delete through the app — never phpMyAdmin | Every area has a list page, an add form, an edit form and a delete action on its own tables | Everyone, own area |
+| At least one of sort / search-filter / export / import | Locations list: search by name + filter by type. Session History: sort by date + **Download CSV** | Peijie, Chenyue |
+| Multiple users at the same time, one shared DB | One database on the host's laptop, reached by everyone through the host's ngrok link; PHP sessions keep users apart; every query is scoped by the logged-in `UserID` | Host (DB + ngrok), Alex (sessions) |
+| Returning users get their data back | Log in with username or email + password; sessions, gear and goals are keyed by `UserID` | Alex |
+| Security at the database level | `db/security/grants.sql`: an app account with only `SELECT, INSERT, UPDATE, DELETE` on the 11 tables (no DDL, no GRANT), one account per developer, root never used by the app | Peijie |
+| Security at the application level | `password_hash` / `password_verify`, `require_login()` on every page, redirect to login, users only see their own rows, prepared statements everywhere | Alex |
+| All 11 tables used by the app | USER, GEAR, USER_GEAR (Alex) · GRADE, GOAL (Kushaal) · LOCATION, PROBLEM, TAG, PROBLEM_TAG (Peijie) · SESSION, ATTEMPT (Chenyue) | Everyone |
+| Advanced SQL from M3 used by the app | Forms rely on the triggers and CHECKs in the table above and show the database's error message when a row is rejected | Everyone, own feature |
+| Dynamic behaviour | Screens update from user input: filters, form validation messages, dashboard numbers from ATTEMPT rows | Everyone |
+
+### Who does what
+
+| Person | App screens (own folders under `app/`) | Infra and docs | Report sections |
+| --- | --- | --- | --- |
+| Alex | `accounts/` Log in, Sign up, Log out, Profile, Edit profile · `gear/` My Gear, Add gear, Retire gear | App skeleton (`config.php`, `includes/db.php`, `includes/auth.php`, `includes/layout.php`, tab bar, CSS) · `PasswordHash` column + seed hashes · run instructions in `app/README.md` · clean-clone deploy test | §2b where the app is hosted, §2c deploy instructions, §4 application-level security |
+| Chenyue | `sessions/` Session History (sort + CSV export), New Session (saved with its first attempt in one transaction), Session Detail, Add Attempt, Delete Attempt | Update `docs/erd.png` for `PasswordHash` · run and write up the two-browser / two-laptop concurrency test | §1 ERD + schema statements |
+| Peijie | `locations/` Locations list (search + type filter), Location Detail, Add Location · `problems/` Problem Detail, Add Problem, Edit Problem (tags) | `db/security/grants.sql`: the `climb_app` account the app logs in as, plus one account per developer | §2a where the DB is hosted, §3 database-level security |
+| Kushaal | `home/` Home dashboard, Progress trends · `goals/` Goals list, Create goal, Update goal | Collect everyone's §2d paragraph and snippet · assemble the final report and submit it | §2d advanced SQL in the app (compiled), final document |
+
+Everyone writes their own §2d paragraph: which of your screens hit your trigger or CHECK, what the user sees when it fires, and a snippet of the `catch (PDOException $e)` that shows the message.
+
+Everyone submits the **peer evaluation** form individually by Nov 29 — the link is in the handout, it is not part of the report, and the form will not be reopened.
+
+### Host for Milestone 4
+
+**Who: open — decide in the group chat on Tue Nov 24.** Whoever it is:
+
+1. Keeps XAMPP (Apache + MySQL) working and the repo pulled: `git pull && ./db/reset.sh`, zero errors, after each round of pushes.
+2. Links the app into Apache's `htdocs` (steps in [`app/README.md`](app/README.md#running-it)) and checks it loads at <http://localhost/climb/>.
+3. Applies Peijie's `db/security/grants.sql` on their MySQL, and points their `.env` at the `climb_app` account — never root.
+4. Installs ngrok, runs `ngrok http 80`, and posts the link in the chat for every shared test. The free link changes each time ngrok restarts, so it gets re-posted each time.
+5. Has the laptop on, online and running all three (Apache, MySQL, ngrok) for the Nov 28 integration run and for anything the grader needs.
+
+The report's hosting answers come from this: §2a "MariaDB, via XAMPP, on the host's laptop"; §2b "Apache via XAMPP on the same laptop, shared publicly with ngrok".
+
+### What depends on what
+
+Almost nothing. Every screen reads the other areas' tables from the **seed data**, not from another person's screens — Chenyue's New Session lists Peijie's seeded locations and problems, Kushaal's dashboard counts Chenyue's seeded attempts, and so on. So once the skeleton is in, each person builds their area alone, at their own pace, against their own local database.
+
+The only real hand-offs:
+
+| Blocked work | Waits on | When it unblocks |
+| --- | --- | --- |
+| Everyone's screens | Alex's app skeleton (login, `current_user_id()`, layout, a stub page in every folder) | **Tue Nov 24, tonight** |
+| Chenyue's ERD and §1 schema statements | Alex's `PasswordHash` column | **Tue Nov 24, tonight** |
+| Host applying the DB accounts | Peijie's `grants.sql` | Wed Nov 25 |
+| Group integration + concurrency test | Everyone's screens pushed, host running ngrok | Sat Nov 28 |
+| Final report | Everyone's sections | Sat Nov 28 |
+
+Links between areas just use the agreed file names — for example Session Detail links to `../problems/detail.php?id=7` — and the skeleton's stub pages make those links work before the real page exists.
+
+**Start now, no waiting:** reread your own `db/queries/<you>.sql` — every query your screens need is already in there, and turning each one into a PDO prepared statement is most of the work. Peijie can write `grants.sql` today. The host can install ngrok today. Anyone can draft their report section today.
+
+### Deadlines — each person on their own
+
+"Screens done" means Retrieve, Add, Update and Delete for your tables all work through the app, each form shows the database's error message when one of our triggers or CHECKs refuses a row, and it is pushed.
+
+| Person | Your own work | Hard deadline |
+| --- | --- | --- |
+| **Alex** | `PasswordHash` (`schema.md` → schema → seed) + app skeleton | **Tue Nov 24, 11:59pm** — the only deadline others wait on |
+| | `accounts/` + `gear/` screens done (delete = remove a gear copy entered by mistake; retire = set `RetiredDate`) | Wed Nov 25, 11:59pm |
+| | Report §2b, §2c, §4 + your §2d paragraph and snippet, sent to Kushaal · fresh-clone deploy test following `app/README.md` word for word | Sat Nov 28, 12:00pm |
+| **Chenyue** | `sessions/` screens done, including sort by date + **CSV export** and New Session saved with its first attempt in one transaction | Wed Nov 25, 11:59pm |
+| | `docs/erd.png` redone with `PasswordHash` | Fri Nov 27, 11:59pm |
+| | Report §1 (ERD + schema statements) + your §2d paragraph and snippet, sent to Kushaal | Sat Nov 28, 12:00pm |
+| **Peijie** | `db/security/grants.sql` pushed: `climb_app` (SELECT, INSERT, UPDATE, DELETE on the 11 tables only) + one account per developer | Wed Nov 25, 11:59pm |
+| | `locations/` + `problems/` screens done, including **search by name + filter by type** | Wed Nov 25, 11:59pm |
+| | Report §2a, §3 + your §2d paragraph and snippet, sent to Kushaal | Sat Nov 28, 12:00pm |
+| **Kushaal** | `home/` + `goals/` screens done | Wed Nov 25, 11:59pm |
+| | Your §2d paragraph and snippet · report template with the five section headings ready for the others to drop into | Sat Nov 28, 12:00pm |
+| | Report assembled from everyone's sections and **submitted** | Sun Nov 29, 11:59pm |
+| **Host** (open) | ngrok installed; app reachable at the ngrok link from a teammate's laptop | Wed Nov 25, 11:59pm |
+| | Pulled everyone's work, `./db/reset.sh` clean, `grants.sql` applied, `.env` on `climb_app` | Fri Nov 27, 11:59pm |
+| **Everyone** | Peer evaluation form submitted (individual, link in the handout) | Sun Nov 29, 11:59pm |
+
+Thanksgiving (Nov 26–27) has no deadlines except the ERD and the host's setup, both small. If your screens slip past Wednesday, use those two days and say so in the chat — but no new features after Wednesday.
+
+### The two times we need each other
+
+1. **Sat Nov 28, afternoon — one call, everyone.** Over the host's ngrok link: sign up → add gear → add location + problem → new session + attempt → goal → trends. Then the concurrency test: two browsers on one laptop and two different laptops at once, with screenshots for the report. Fix anything that breaks on the spot.
+2. **Sun Nov 29 — everyone reads the assembled report** before Kushaal submits it.
+
+Mon Nov 30 11:59pm is the official deadline and is slack only — no late submissions are accepted.
