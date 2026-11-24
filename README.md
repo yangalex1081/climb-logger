@@ -328,7 +328,7 @@ Everyone submits the **peer evaluation** form individually by Nov 29 — the lin
 
 1. Keeps XAMPP (Apache + MySQL) working and the repo pulled: `git pull && ./db/reset.sh`, zero errors, after each round of pushes.
 2. Links the app into Apache's `htdocs` (steps in [`app/README.md`](app/README.md#running-it)) and checks it loads at <http://localhost/climb/>.
-3. Applies Peijie's `db/security/grants.sql` on their MySQL, and points their `.env` at the `climb_app` account — never root.
+3. Applies Peijie's `db/security/grants.sql` on their MySQL, and sets `APP_DB_USER` / `APP_DB_PASSWORD` in `.env` to the `climb_app` account, so the app never logs in as root (`DB_USER` stays root for `reset.sh`). Sets `APP_DEBUG=0` before sharing the link.
 4. Installs ngrok, runs `ngrok http 80`, and posts the link in the chat for every shared test. The free link changes each time ngrok restarts, so it gets re-posted each time.
 5. Has the laptop on, online and running all three (Apache, MySQL, ngrok) for the Nov 28 integration run and for anything the grader needs.
 
@@ -371,7 +371,7 @@ Links between areas just use the agreed file names — for example Session Detai
 | | Your §2d paragraph and snippet · report template with the five section headings ready for the others to drop into | Sat Nov 28, 12:00pm |
 | | Report assembled from everyone's sections and **submitted** | Sun Nov 29, 11:59pm |
 | **Host** (open) | ngrok installed; app reachable at the ngrok link from a teammate's laptop | Wed Nov 25, 11:59pm |
-| | Pulled everyone's work, `./db/reset.sh` clean, `grants.sql` applied, `.env` on `climb_app` | Fri Nov 27, 11:59pm |
+| | Pulled everyone's work, `./db/reset.sh` clean, `grants.sql` applied, `APP_DB_USER=climb_app`, `APP_DEBUG=0` | Fri Nov 27, 11:59pm |
 | **Everyone** | Peer evaluation form submitted (individual, link in the handout) | Sun Nov 29, 11:59pm |
 
 Thanksgiving (Nov 26–27) has no deadlines except the ERD and the host's setup, both small. If your screens slip past Wednesday, use those two days and say so in the chat — but no new features after Wednesday.

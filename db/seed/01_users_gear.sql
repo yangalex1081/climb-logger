@@ -35,21 +35,24 @@
 
 -- USER: IDs 1-12. Some body stats and phones are NULL on purpose (sign-up
 -- does not collect them). Users 11 and 12 own no gear (rule 3: zero is fine).
+-- PasswordHash: every seed user's password is the demo password 'climb123'.
+-- Each hash is different because bcrypt salts every one; generated with
+-- PHP's password_hash('climb123', PASSWORD_BCRYPT).
 INSERT INTO `USER`
-    (UserID, Username, FirstName, LastName, Email, DOB, Phone, `Weight`, Height, Wingspan)
+    (UserID, Username, FirstName, LastName, Email, PasswordHash, DOB, Phone, `Weight`, Height, Wingspan)
 VALUES
-    (1,  'yangalex',     'Alex',    'Yang',      'yangalex1081@gmail.com',   '2003-12-04', '917-232-5688', 80.5, 183, 180),
-    (2,  'crimpqueen',   'Maya',    'Thompson',  'maya.thompson@gmail.com',  '2001-06-17', '646-555-0142', 57.2, 165, 168),
-    (3,  'dynojoe',      'Joseph',  'Ramirez',   'jramirez@outlook.com',     '1998-02-09', NULL,           74.0, 178, 185),
-    (4,  'slabsarah',    'Sarah',   'Kim',       'sarah.kim@nyu.edu',        '2004-09-23', '347-555-0198', 52.8, 160, 161),
-    (5,  'beta_ben',     'Benjamin','Okafor',    'ben.okafor@gmail.com',     '1995-11-30', '718-555-0117', 82.3, 188, 194),
-    (6,  'pinchpriya',   'Priya',   'Natarajan', 'priya.n@yahoo.com',        '2002-03-14', NULL,           NULL, 162, NULL),
-    (7,  'heelhookhank', 'Henry',   'Walsh',     'hwalsh@protonmail.com',    '1989-07-05', '212-555-0163', 70.6, 175, 176),
-    (8,  'lena_sends',   'Lena',    'Fischer',   'lena.fischer@gmail.com',   '2000-12-28', '929-555-0175', 60.1, 170, 172),
-    (9,  'deadpointdan', 'Daniel',  'Chen',      'dchen@nyu.edu',            '2005-04-11', NULL,           NULL, NULL, NULL),
-    (10, 'jugjess',      'Jessica', 'Moreno',    'jess.moreno@icloud.com',   '1997-08-19', '646-555-0124', 63.4, 168, 167),
-    (11, 'gastongabe',   'Gabriel', 'Lee',       'gabe.lee@gmail.com',       '2003-01-26', '917-555-0139', 68.9, 174, 179),
-    (12, 'newbie_nora',  'Nora',    'Patel',     'nora.patel@nyu.edu',       '2006-05-02', NULL,           NULL, NULL, NULL);
+    (1,  'yangalex',     'Alex',    'Yang',      'yangalex1081@gmail.com', '$2y$10$sDeJMvTFY3vQSutK38nHKeWeVBCWlRtxB1ZOz/8Br75WnNGlkWyQG',   '2003-12-04', '917-232-5688', 80.5, 183, 180),
+    (2,  'crimpqueen',   'Maya',    'Thompson',  'maya.thompson@gmail.com', '$2y$10$oHSHF3fRma.2MlKbml3.NeugRfnGJPXv1beKWwxUIGom07MkAzpwC',  '2001-06-17', '646-555-0142', 57.2, 165, 168),
+    (3,  'dynojoe',      'Joseph',  'Ramirez',   'jramirez@outlook.com', '$2y$10$331N4fKzLr5rpdFtVr4clehJfbZtOPmKnH5NAix1g.spDwTalGcNa',     '1998-02-09', NULL,           74.0, 178, 185),
+    (4,  'slabsarah',    'Sarah',   'Kim',       'sarah.kim@nyu.edu', '$2y$10$Y5T3fz0fb3BDbLZavOqvsu0Pihjldkw7uiIlRVSbnufYYupc08PVi',        '2004-09-23', '347-555-0198', 52.8, 160, 161),
+    (5,  'beta_ben',     'Benjamin','Okafor',    'ben.okafor@gmail.com', '$2y$10$76NcC3huy8vPY7zMNi.1HeGkjYEBkFJ8VhYJxITFQ58ip.SnWLQ.6',     '1995-11-30', '718-555-0117', 82.3, 188, 194),
+    (6,  'pinchpriya',   'Priya',   'Natarajan', 'priya.n@yahoo.com', '$2y$10$M9OVM4MeUl9dD./GO5XCrOpvunW13ONW6zrA5kzq0SHokeSOafYzi',        '2002-03-14', NULL,           NULL, 162, NULL),
+    (7,  'heelhookhank', 'Henry',   'Walsh',     'hwalsh@protonmail.com', '$2y$10$lF8dU4CBqA6kzoPRLp5OBOS9gcgYV0ZeZiYKH.BjJugsf5eCMbejK',    '1989-07-05', '212-555-0163', 70.6, 175, 176),
+    (8,  'lena_sends',   'Lena',    'Fischer',   'lena.fischer@gmail.com', '$2y$10$WW0dytEkfzueS/pigYB4BO1/.9Yi5P/.3t/iY7YPaictxw0LwDjea',   '2000-12-28', '929-555-0175', 60.1, 170, 172),
+    (9,  'deadpointdan', 'Daniel',  'Chen',      'dchen@nyu.edu', '$2y$10$4jSi2Xudeqa8xqoaGONj.uH6pr8PSCh4nRL.J1eCrEVTx0B8mk9nO',            '2005-04-11', NULL,           NULL, NULL, NULL),
+    (10, 'jugjess',      'Jessica', 'Moreno',    'jess.moreno@icloud.com', '$2y$10$9nBYd7wJQM6n9PXHUFXAUez5PpD3H3bZwBXGTiSyJEJLFtlkM9x5y',   '1997-08-19', '646-555-0124', 63.4, 168, 167),
+    (11, 'gastongabe',   'Gabriel', 'Lee',       'gabe.lee@gmail.com', '$2y$10$UI3CGEDLuVcWTI/zdlNoOu5m3bYNJbsXM8eI3gYb4BpOBofoojMEi',       '2003-01-26', '917-555-0139', 68.9, 174, 179),
+    (12, 'newbie_nora',  'Nora',    'Patel',     'nora.patel@nyu.edu', '$2y$10$kGq3LQQuO4/T6hFnCVpfgezkKBFbYi2bZOrryrJGjyx1JnoZh6o1u',       '2006-05-02', NULL,           NULL, NULL, NULL);
 
 -- GEAR: IDs 1-12. Cost is the catalog price in USD, not what a user paid.
 INSERT INTO GEAR

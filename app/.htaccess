@@ -1,0 +1,8 @@
+# Climb Logger -- Apache rules for app/ (XAMPP allows .htaccess in htdocs).
+# No folder listings, and never serve dotfiles (.env, .git, .htaccess).
+Options -Indexes
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+# includes/ only holds code that pages load; nothing in it is a page.
+RedirectMatch 404 ^.*/includes/

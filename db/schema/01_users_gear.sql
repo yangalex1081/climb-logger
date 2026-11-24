@@ -31,14 +31,22 @@
 -- =============================================================================
 
 -- Write your SQL for this file below this line.
--- (Intentionally empty -- all SQL in this repo is written by the team.)
+--
+-- Milestone 4 changes:
+--   * PasswordHash holds a bcrypt hash from PHP's password_hash() -- never
+--     the password itself. VARCHAR(255) because PHP recommends leaving room
+--     for future algorithms; bcrypt hashes are 60 characters today.
+--   * IDs are AUTO_INCREMENT so the app never has to pick one (picking
+--     MAX(ID) + 1 in PHP would collide when two users sign up at once).
+--     The seed still inserts explicit IDs 1-12; new rows continue from there.
 
 CREATE TABLE `USER`(
-    UserID INT NOT NULL,
+    UserID INT NOT NULL AUTO_INCREMENT,
     Username VARCHAR(50) NOT NULL,
     FirstName VARCHAR(50) NOT NULL,
     LastName VARCHAR(50) NOT NULL,
     Email VARCHAR(100) NOT NULL,
+    PasswordHash VARCHAR(255) NOT NULL,
     DOB DATE NOT NULL,
     Phone VARCHAR(20),
     `Weight` DECIMAL (4, 1),
@@ -53,7 +61,7 @@ CREATE TABLE `USER`(
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE GEAR(
-    GearID INT NOT NULL,
+    GearID INT NOT NULL AUTO_INCREMENT,
     GearType VARCHAR(30) NOT NULL, -- shoes, harness, chalk bag
     Brand VARCHAR(50) NOT NULL,
     Model VARCHAR(50) NOT NULL,
@@ -63,7 +71,7 @@ CREATE TABLE GEAR(
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE USER_GEAR(
-    UserGearID INT NOT NULL,
+    UserGearID INT NOT NULL AUTO_INCREMENT,
     UserID INT NOT NULL,
     GearID INT NOT NULL,
     PurchaseDate DATE NOT NULL,

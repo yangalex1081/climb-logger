@@ -101,8 +101,8 @@ DELIMITER ;
 -- SHOW TRIGGERS;                                               -- lists all 4
 --
 -- -- Rejected: DOB in the future -> ERROR 1644 'USER.DOB cannot be in the future'
--- INSERT INTO `USER` (UserID, Username, FirstName, LastName, Email, DOB)
--- VALUES (13, 'timetraveller', 'Tim', 'Future', 'tim@future.com', '2099-01-01');
+-- INSERT INTO `USER` (UserID, Username, FirstName, LastName, Email, PasswordHash, DOB)
+-- VALUES (13, 'timetraveller', 'Tim', 'Future', 'tim@future.com', 'x', '2099-01-01');
 --
 -- -- Rejected: editing an existing DOB into the future -> ERROR 1644
 -- UPDATE `USER` SET DOB = '2099-01-01' WHERE UserID = 1;

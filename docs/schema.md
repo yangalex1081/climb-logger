@@ -4,7 +4,7 @@ Notation: <u>underline</u> = primary key, `@` = foreign key.
 
 ## Relations
 
-USER(<u>UserID</u>, Username, FirstName, LastName, Phone, Email, DOB, Weight, Height, Wingspan)
+USER(<u>UserID</u>, Username, FirstName, LastName, Phone, Email, PasswordHash, DOB, Weight, Height, Wingspan)
 
 LOCATION(<u>LocationID</u>, Name, LocationType, Street, City, State, Country, Phone, Email)
 
@@ -29,7 +29,7 @@ GOAL(<u>GoalID</u>, @UserID, @GradeID, TargetStyle, TargetDate, Status, Achieved
 ## Plain-text copy (for pasting into the report)
 
 ```
-USER(UserID, Username, FirstName, LastName, Phone, Email, DOB, Weight, Height, Wingspan)
+USER(UserID, Username, FirstName, LastName, Phone, Email, PasswordHash, DOB, Weight, Height, Wingspan)
 LOCATION(LocationID, Name, LocationType, Street, City, State, Country, Phone, Email)
 GRADE(GradeID, VScale, YDS, FrenchGrade)
 PROBLEM(ProblemID, @LocationID, @GradeID, Name, Style, Colour, SetDate, RemovedDate)
@@ -44,7 +44,7 @@ GOAL(GoalID, @UserID, @GradeID, TargetStyle, TargetDate, Status, AchievedDate, C
 
 Underline = primary key, `@` = foreign key.
 
-This matches the Schema Statement in `Milestone_1.pdf` exactly — verified attribute by attribute. If it ever needs to change, change it here first.
+This matches the Schema Statement in `Milestone_1.pdf` attribute by attribute, with one Milestone 4 addition: **`USER.PasswordHash`** (Nov 24), because the app has to authenticate returning users. It stores a bcrypt hash from PHP's `password_hash()`, never the password. If the schema ever needs to change again, change it here first.
 
 ## Composite attributes
 

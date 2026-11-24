@@ -32,9 +32,10 @@
 -- Log in
 -- ---------------------------------------------------------------------------
 
--- 1. Find the account for what the climber typed (username OR email).
--- Note: the schema has no password column, so this only looks the user up.
-SELECT UserID, Username, FirstName, LastName
+-- 1. Find the account for what the climber typed (username OR email) and
+-- fetch its hash. The app checks the typed password against PasswordHash
+-- with PHP's password_verify() -- SQL never sees the plain password.
+SELECT UserID, Username, FirstName, LastName, PasswordHash
 FROM `USER`
 WHERE Username = 'yangalex' OR Email = 'yangalex';
 
@@ -50,11 +51,14 @@ WHERE Username = 'boulderbex' OR Email = 'bex.harper@gmail.com';
 
 -- 3. Create the account. Phone is optional; weight, height and wingspan are
 -- not collected at sign-up, so they start NULL. ID 13 is unused in the seed
--- data; in the app AUTO_INCREMENT would assign it.
+-- data; in the app AUTO_INCREMENT assigns it and the UserID column is left
+-- out. The hash is password_hash('climb123', PASSWORD_BCRYPT) from PHP.
 INSERT INTO `USER`
-    (UserID, Username, FirstName, LastName, Email, DOB, Phone, `Weight`, Height, Wingspan)
+    (UserID, Username, FirstName, LastName, Email, PasswordHash, DOB, Phone, `Weight`, Height, Wingspan)
 VALUES
-    (13, 'boulderbex', 'Rebecca', 'Harper', 'bex.harper@gmail.com', '2004-07-21', NULL, NULL, NULL, NULL);
+    (13, 'boulderbex', 'Rebecca', 'Harper', 'bex.harper@gmail.com',
+     '$2y$10$sDeJMvTFY3vQSutK38nHKeWeVBCWlRtxB1ZOz/8Br75WnNGlkWyQG',
+     '2004-07-21', NULL, NULL, NULL, NULL);
 
 -- ---------------------------------------------------------------------------
 -- Profile

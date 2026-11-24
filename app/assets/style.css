@@ -1,0 +1,127 @@
+/* Climb Logger -- shared, mobile-first styles. Owner: Alex.
+   Use these classes in your pages so every screen looks the same:
+   .card  .list  .row  .facts  .muted  .center  .flash-success / .flash-error
+   button / a.button (+ .secondary, .danger)  table.data */
+
+:root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --text: #1d1d1b;
+    --muted: #6b6a66;
+    --border: #dddbd5;
+    --accent: #c2512b;        /* chalk-and-rust */
+    --accent-text: #ffffff;
+    --ok-bg: #e6f3ea;   --ok-text: #1f5f35;
+    --err-bg: #fbe9e7;  --err-text: #8e2a1c;
+    --radius: 12px;
+    --tab-height: 60px;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #141413;
+        --surface: #1f1f1d;
+        --text: #eceae4;
+        --muted: #a3a19a;
+        --border: #34332f;
+        --accent: #e0754f;
+        --accent-text: #141413;
+        --ok-bg: #173323;   --ok-text: #9fd8b1;
+        --err-bg: #3a1a14;  --err-text: #f3a796;
+    }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0;
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+body.has-tabs { padding-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom)); }
+
+header.top {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+}
+header.top h1 { margin: 0 auto; max-width: 40rem; font-size: 1.25rem; }
+
+main { max-width: 40rem; margin: 0 auto; padding: 16px; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+a { color: var(--accent); }
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 0 0 16px;
+}
+.muted { color: var(--muted); }
+.center { text-align: center; }
+
+/* Forms: one column on a phone, labels above inputs */
+form.card { display: grid; gap: 12px; }
+label { display: grid; gap: 4px; font-weight: 600; font-size: 0.95rem; }
+label .muted { font-weight: 400; }
+input, select, textarea {
+    font: inherit; color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    width: 100%;
+    min-height: 44px; /* big enough to tap */
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+
+button, a.button {
+    display: inline-block; text-align: center; text-decoration: none;
+    font: inherit; font-weight: 600;
+    background: var(--accent); color: var(--accent-text);
+    border: 1px solid var(--accent); border-radius: 8px;
+    padding: 10px 16px; min-height: 44px; cursor: pointer;
+}
+button.secondary, a.button.secondary { background: transparent; color: var(--accent); }
+button.danger, a.button.danger { background: var(--err-text); border-color: var(--err-text); color: var(--surface); }
+
+.flash { border-radius: 8px; padding: 10px 12px; margin: 0 0 16px; }
+.flash-success { background: var(--ok-bg); color: var(--ok-text); }
+.flash-error   { background: var(--err-bg); color: var(--err-text); }
+
+/* Simple tappable list of links or rows */
+ul.list { list-style: none; margin: 0 0 16px; padding: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+ul.list li { border-top: 1px solid var(--border); }
+ul.list li:first-child { border-top: 0; }
+ul.list li > a, ul.list li > .item { display: block; padding: 14px 16px; text-decoration: none; color: inherit; }
+
+/* Label / value pairs */
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0 0; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; }
+
+/* Tables scroll sideways on their own instead of widening the page */
+.table-wrap { overflow-x: auto; margin: 0 0 16px; }
+table.data { width: 100%; border-collapse: collapse; background: var(--surface); }
+table.data th, table.data td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.data th { font-size: 0.85rem; color: var(--muted); }
+
+/* Bottom tab bar */
+nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    height: calc(var(--tab-height) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface); border-top: 1px solid var(--border);
+}
+nav.tabs a {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: 600; text-decoration: none; color: var(--muted);
+}
+nav.tabs a.active { color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+
+@media (max-width: 360px) { .row { grid-template-columns: 1fr; } }
