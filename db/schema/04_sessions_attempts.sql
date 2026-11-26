@@ -32,6 +32,11 @@
 -- =============================================================================
 
 -- Write your SQL for this file below this line.
+--
+-- Milestone 4 change: SessionID and AttemptID are AUTO_INCREMENT, so the app
+-- never picks an ID itself (MAX(ID) + 1 in PHP would collide when two
+-- climbers save at the same moment). The seed still inserts explicit IDs;
+-- new rows continue after the highest one.
 
 -- -----------------------------------------------------------------------------
 -- SESSION: one climbing session by one user at one location (rule 4).
@@ -39,7 +44,7 @@
 -- Rule 6 (>= 1 attempt per session) cannot be a key; see db/advanced/.
 -- -----------------------------------------------------------------------------
 CREATE TABLE `SESSION` (
-    SessionID    INT          NOT NULL,
+    SessionID    INT          NOT NULL AUTO_INCREMENT,
     UserID       INT          NOT NULL,
     LocationID   INT          NOT NULL,
     SessionDate  DATE         NOT NULL,
@@ -64,7 +69,7 @@ CREATE TABLE `SESSION` (
 -- Rule 8 (problem is at the session's location) is a trigger in db/advanced/.
 -- -----------------------------------------------------------------------------
 CREATE TABLE ATTEMPT (
-    AttemptID     INT         NOT NULL,
+    AttemptID     INT         NOT NULL AUTO_INCREMENT,
     SessionID     INT         NOT NULL,
     ProblemID     INT         NOT NULL,
     AttemptNumber INT         NOT NULL,

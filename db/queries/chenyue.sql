@@ -45,18 +45,17 @@ SELECT LocationID, Name, LocationType, City, State
 FROM LOCATION
 ORDER BY Name;
 
--- Q2. Save a new session TOGETHER with its first attempt (rule 6). IDs are not
--- auto-numbered, so the next free ID is looked up. Runs inside a transaction
--- and ends with ROLLBACK so running this file does not change the data; the
--- app COMMITs instead. The triggers in db/advanced/chenyue.sql check rules 8,
--- 9 and 15 on the attempt.
+-- Q2. Save a new session TOGETHER with its first attempt (rule 6). SessionID
+-- and AttemptID are AUTO_INCREMENT; LAST_INSERT_ID() gives the new session's
+-- ID for its first attempt. Runs inside a transaction and ends with ROLLBACK
+-- so running this file does not change the data; the app COMMITs instead. The
+-- triggers in db/advanced/chenyue.sql check rules 8, 9 and 15 on the attempt.
 START TRANSACTION;
-SET @new_session = (SELECT COALESCE(MAX(SessionID), 0) + 1 FROM `SESSION`);
-SET @new_attempt = (SELECT COALESCE(MAX(AttemptID), 0) + 1 FROM ATTEMPT);
-INSERT INTO `SESSION` (SessionID, UserID, LocationID, SessionDate, Feeling, SessionNotes)
-VALUES (@new_session, @user_id, 2, '2026-11-08', 4, 'Evening session at Gowanus.');
-INSERT INTO ATTEMPT (AttemptID, SessionID, ProblemID, AttemptNumber, Outcome, AttemptNotes)
-VALUES (@new_attempt, @new_session, 5, 1, 'send', NULL);
+INSERT INTO `SESSION` (UserID, LocationID, SessionDate, Feeling, SessionNotes)
+VALUES (@user_id, 2, '2026-11-08', 4, 'Evening session at Gowanus.');
+SET @new_session = LAST_INSERT_ID();
+INSERT INTO ATTEMPT (SessionID, ProblemID, AttemptNumber, Outcome, AttemptNotes)
+VALUES (@new_session, 5, 1, 'send', NULL);
 SELECT s.SessionID, l.Name AS Location, s.SessionDate, s.Feeling, a.ProblemID, a.AttemptNumber, a.Outcome
 FROM `SESSION` s
 JOIN LOCATION l ON l.LocationID = s.LocationID
@@ -88,12 +87,15 @@ FROM ATTEMPT
 WHERE SessionID = @session_id AND ProblemID = @problem_id;
 
 -- Q5. Save the attempt (transaction + ROLLBACK for the same reason as Q2).
+-- The session row is locked first (FOR UPDATE), so two saves on the same
+-- session at the same moment take turns and cannot both pick the same
+-- AttemptNumber.
 START TRANSACTION;
-SET @new_attempt = (SELECT COALESCE(MAX(AttemptID), 0) + 1 FROM ATTEMPT);
+SELECT SessionID FROM `SESSION` WHERE SessionID = @session_id AND UserID = @user_id FOR UPDATE;
 SET @next_no = (SELECT COALESCE(MAX(AttemptNumber), 0) + 1 FROM ATTEMPT
                 WHERE SessionID = @session_id AND ProblemID = @problem_id);
-INSERT INTO ATTEMPT (AttemptID, SessionID, ProblemID, AttemptNumber, Outcome, AttemptNotes)
-VALUES (@new_attempt, @session_id, @problem_id, @next_no, 'fall', 'Test attempt');
+INSERT INTO ATTEMPT (SessionID, ProblemID, AttemptNumber, Outcome, AttemptNotes)
+VALUES (@session_id, @problem_id, @next_no, 'fall', 'Test attempt');
 SELECT AttemptID, ProblemID, AttemptNumber, Outcome
 FROM ATTEMPT
 WHERE SessionID = @session_id AND ProblemID = @problem_id
