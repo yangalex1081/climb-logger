@@ -44,7 +44,7 @@ climb-logger/
     README.md           <- stack, one folder per person, how to run it
   docs/
     schema.md           <- final relational schema + relationship list
-    erd.png             <- final ERD (added Nov 9; redo when PasswordHash lands)
+    erd.png             <- final ERD, with PasswordHash (built from erd_build.py -> erd.svg)
     screenshots/        <- DESC and SELECT COUNT(*) screenshots for the report
 ```
 
@@ -374,9 +374,9 @@ Tick your own boxes (`- [ ]` → `- [x]`) in the same commit as the work, so thi
 
 **Chenyue**
 
-- [ ] AUTO_INCREMENT on `SESSION.SessionID` and `ATTEMPT.AttemptID` in `db/schema/04_sessions_attempts.sql`, so the app can insert without picking IDs — Wed Nov 25, 11:59pm
-- [ ] `sessions/` screens done, including sort by date + **CSV export**, and New Session saved with its first attempt in one transaction — Wed Nov 25, 11:59pm
-- [ ] `docs/erd.png` redone with `PasswordHash` — Fri Nov 27, 11:59pm
+- [x] AUTO_INCREMENT on `SESSION.SessionID` and `ATTEMPT.AttemptID` in `db/schema/04_sessions_attempts.sql`, so the app can insert without picking IDs — Wed Nov 25, 11:59pm
+- [x] `sessions/` screens done, including sort by date + **CSV export**, and New Session saved with its first attempt in one transaction — Wed Nov 25, 11:59pm
+- [x] `docs/erd.png` redone with `PasswordHash` — Fri Nov 27, 11:59pm
 - [ ] Report §1 (ERD + schema statements) + §2d paragraph and snippet, sent to Kushaal — Sat Nov 28, 12:00pm
 - [ ] Concurrency test write-up (two browsers + two laptops, screenshots) — Sat Nov 28, at the call
 

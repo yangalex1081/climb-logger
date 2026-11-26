@@ -74,7 +74,7 @@ Why the two associative entities exist: **PROBLEM_TAG** resolves a plain M:N rel
 
 ![Climb Logger ERD](erd.png)
 
-*`erd.png` was added Nov 9 from the Milestone 1 diagram and matches the schema above. It has to be redone once `USER.PasswordHash` is added for Milestone 4 (Chenyue, by Sat Nov 28) — the final report needs the final ERD.*
+*Final ERD for Milestone 4: the Milestone 1 diagram, redrawn with `USER.PasswordHash`. It is generated from [`erd_build.py`](erd_build.py) into `erd.svg`; `erd.png` is a 2x render of that SVG. To change it, edit the script, run `python3 docs/erd_build.py`, and re-render the PNG.*
 
 ## File ownership
 
