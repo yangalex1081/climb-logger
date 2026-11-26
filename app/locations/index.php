@@ -1,24 +1,25 @@
 <?php
-// PLACEHOLDER from the app skeleton -- Owner: Peijie. Replace this page
-// with the Locations list (search by name + filter by type), then add
-// detail.php and add.php. This is the "Problems" tab.
-//
-// Locations and problems are shared by every climber, so these queries are
-// NOT limited to $userId -- but the page still requires a login.
-require_once __DIR__ . '/../includes/bootstrap.php';
-require_login();
-
-// Example query: every location, alphabetical.
-$locations = db()->query(
-    'SELECT LocationID, Name, LocationType, City FROM LOCATION ORDER BY Name'
-)->fetchAll();
-
-page_start('Locations', 'problems');
+require_once __DIR__ . '/_common.php';
+$search = loc_value($_GET, 'search');
+$type = loc_value($_GET, 'type');
+$rows = loc_query('SELECT LocationID, Name, LocationType, City FROM LOCATION
+    WHERE Name LIKE ? AND (? = \'\' OR LocationType = ?) ORDER BY Name',
+    ['%' . $search . '%', $type, $type])->fetchAll(PDO::FETCH_ASSOC);
+loc_start('Locations');
+if (loc_value($_GET, 'deleted') === '1') echo '<p class="success">Location deleted.</p>';
 ?>
-<p class="muted">Placeholder — Peijie's Locations list goes here.</p>
-<ul class="list">
-<?php foreach ($locations as $l): ?>
-    <li><span class="item"><?= e($l['Name']) ?> · <?= e($l['LocationType']) ?> · <?= e($l['City']) ?></span></li>
-<?php endforeach; ?>
-</ul>
-<?php page_end(); ?>
+<form method="get">
+<?php
+loc_input('search', 'Search location name', $search, 'search', false, 100);
+loc_select('type', 'Location type', ['' => 'All types', 'gym' => 'Gym', 'outdoor crag' => 'Outdoor crag'], $type);
+?>
+<button>Search and filter</button> <a href="index.php">Clear filters</a>
+</form>
+<a class="action" href="add.php">Add location</a>
+<?php if (!$rows): ?><p>No locations found.</p><?php endif; ?>
+<?php foreach ($rows as $row): ?>
+<a class="record" href="detail.php?id=<?= (int) $row['LocationID'] ?>">
+    <strong><?= loc_h($row['Name']) ?></strong>
+    <small><?= loc_h($row['LocationType']) ?> · <?= loc_h($row['City']) ?></small>
+</a>
+<?php endforeach; loc_end(); ?>

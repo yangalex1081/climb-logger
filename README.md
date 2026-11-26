@@ -328,7 +328,7 @@ Everyone submits the **peer evaluation** form individually by Nov 29 — the lin
 
 1. Keeps XAMPP (Apache + MySQL) working and the repo pulled: `git pull && ./db/reset.sh`, zero errors, after each round of pushes.
 2. Links the app into Apache's `htdocs` (steps in [`app/README.md`](app/README.md#running-it)) and checks it loads at <http://localhost/climb/>.
-3. Applies Peijie's `db/security/grants.sql` on their MySQL, and sets `APP_DB_USER` / `APP_DB_PASSWORD` in `.env` to the `climb_app` account, so the app never logs in as root (`DB_USER` stays root for `reset.sh`). Sets `APP_DEBUG=0` before sharing the link.
+3. Runs `php db/security/prepare_grants.php` to prepare Peijie's `grants.sql` template, then imports the generated, gitignored `db/security/grants.local.sql` on their MySQL (reuse the private file if it already exists; see [`db/security/README.md`](db/security/README.md)). Sets `APP_DB_USER` / `APP_DB_PASSWORD` in `.env` to the `climb_app` account, so the app never logs in as root (`DB_USER` stays root for `reset.sh`). Sets `APP_DEBUG=0` before sharing the link.
 4. Installs ngrok, runs `ngrok http 80`, and posts the link in the chat for every shared test. The free link changes each time ngrok restarts, so it gets re-posted each time.
 5. Has the laptop on, online and running all three (Apache, MySQL, ngrok) for the Nov 28 integration run and for anything the grader needs.
 
@@ -382,8 +382,10 @@ Tick your own boxes (`- [ ]` → `- [x]`) in the same commit as the work, so thi
 
 **Peijie**
 
-- [ ] `db/security/grants.sql` pushed: `climb_app` (SELECT, INSERT, UPDATE, DELETE on the 11 tables only) + one account per developer — Wed Nov 25, 11:59pm
-- [ ] `locations/` + `problems/` screens done, including **search by name + filter by type** — Wed Nov 25, 11:59pm
+The screens and database grants passed local testing with the shared app skeleton. See the [module validation notes](app/locations/README.md#validation-completed-on-november-25-2026). The [report draft](db/security/REPORT.md) covers §2a, §3 and §2d. Section 2a still needs the final host and URL.
+
+- [x] `db/security/grants.sql` pushed: `climb_app` (SELECT, INSERT, UPDATE, DELETE on the 11 tables only) + one account per developer — Wed Nov 25, 11:59pm
+- [x] `locations/` + `problems/` screens done, including **search by name + filter by type** — Wed Nov 25, 11:59pm
 - [ ] Report §2a, §3 + §2d paragraph and snippet, sent to Kushaal — Sat Nov 28, 12:00pm
 
 **Kushaal**

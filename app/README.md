@@ -2,11 +2,15 @@
 
 The Milestone 4 app. **Platform: mobile-first web app** (decided in Milestone 2). **Stack: PHP 8 + PDO, served by XAMPP's Apache, plain HTML/CSS/JS** — to be confirmed in the group chat on Tue Nov 24. All four of us already run XAMPP, the course's hosting guide is written for Apache + ngrok, and PHP's `password_hash` / `$_SESSION` cover the security requirements with no extra tooling. **Hosting:** one teammate's laptop runs the app and the single shared database, and shares the app with `ngrok http 80`; who that is is still open. See [`../docs/ui.md`](../docs/ui.md) for the screens, Figma links, navigation and validation rules, and the [Milestone 4 section of the main README](../README.md#milestone-4--final-deliverable) for who does what and when.
 
-## Status (Nov 24)
+## Status
 
-**The skeleton is in.** Log in, Sign up, Log out, More, Profile (read-only) and My Gear (read-only) work. Every other folder has a **placeholder page** with an example query — open yours, read the comment at the top, and replace it with your real screen. Seed users log in with the demo password `climb123`.
+**The skeleton is in.** Log in, Sign up, Log out, More, Profile (read-only) and My Gear (read-only) work. At the skeleton's Nov 24 release, the other folders contained **placeholder pages** with example queries — replace your own with real screens. Seed users log in with the demo password `climb123`.
 
 **`USER` has a new `PasswordHash` column** (bcrypt, from PHP's `password_hash()`), and USER, GEAR and USER_GEAR IDs are now `AUTO_INCREMENT`. `git pull && ./db/reset.sh` before you start.
+
+**Locations and problems (Nov 25)**
+
+`locations/` and `problems/` use the shared login, layout and database helpers. Both modules support viewing, adding, updating and deleting records. The locations list supports name search and type filtering. The location detail page supports problem filters, and problem forms let users manage shared tags. See the [locations and problems guide](locations/README.md) for routes and local test results, and the [database accounts guide](../db/security/README.md) for host setup. Session creation and detail links become available when Chenyue's pages are in place.
 
 ## Layout and ownership
 
@@ -28,8 +32,8 @@ app/
   accounts/              <- login, signup, logout, more, profile, profile_edit             (Alex)
   gear/                  <- index (My Gear), add, retire                                  (Alex)
   sessions/              <- index (history, sort, CSV export), new, detail, attempt_add, attempt_delete  (Chenyue)
-  locations/             <- index (search + type filter), detail, add                     (Peijie)
-  problems/              <- detail, add, edit                                             (Peijie)
+  locations/             <- index (search + type filter), detail, add, edit, delete        (Peijie)
+  problems/              <- detail, add, edit, delete, tags                                (Peijie)
   home/                  <- index (dashboard), trends                                     (Kushaal)
   goals/                 <- index, add, edit                                              (Kushaal)
 ```
@@ -41,8 +45,9 @@ Tab bar: **Home · Sessions · Problems · Goals · More** (More holds Profile, 
 1. Start **Apache** and **MySQL** in XAMPP (XAMPP Manager → *Manage Servers* on macOS).
 2. Put the app under Apache's document root. macOS, from the repo root: `ln -s "$(pwd)/app" /Applications/XAMPP/xamppfiles/htdocs/climb`. Windows, Command Prompt as administrator: `mklink /D C:\xampp\htdocs\climb "C:\path\to\climb-logger\app"`.
    The course guide says to *copy* the project into `htdocs`. **Link `app/` instead, don't copy:** the link stays in step with `git pull`, and it keeps `.env` (in the repo root) outside the folder Apache serves. Copying the whole repo into `htdocs` would publish your database password at `/climb-logger/.env`.
-3. `cp .env.example .env` in the repo root and fill it in. Everyone points at their own local XAMPP database. Leave `APP_DB_USER` blank and the app uses `DB_USER`. The host sets `APP_DB_USER` / `APP_DB_PASSWORD` to the `climb_app` account once `db/security/grants.sql` is applied (keeping `DB_USER=root` for `reset.sh`), and sets `APP_DEBUG=0` so visitors never see SQL errors.
+3. `cp .env.example .env` in the repo root and fill it in. Everyone points at their own local XAMPP database. Leave `APP_DB_USER` blank and the app uses `DB_USER`. The host sets `APP_DB_USER` / `APP_DB_PASSWORD` to the `climb_app` account after importing the private grants file (keeping `DB_USER=root` for `reset.sh`), and sets `APP_DEBUG=0` so visitors never see raw SQL error details. See the next step for generating the private file.
 4. `./db/reset.sh`.
+   Host: after this import, run `php db/security/prepare_grants.php` from the repo root and import the generated, gitignored `db/security/grants.local.sql` as an administrator. `grants.sql` is a template with replacement tokens, so do not import it directly. Reuse an existing private file instead of regenerating passwords. Full commands are in [`../db/security/README.md`](../db/security/README.md).
 5. Open <http://localhost/climb/>. Log in as any seed user — for example `yangalex` — with the demo password `climb123`.
 
 No Apache? `/Applications/XAMPP/xamppfiles/bin/php -S localhost:8000 -t app` from the repo root and open <http://localhost:8000/>. Fine for development; the shared link needs Apache on port 80.
