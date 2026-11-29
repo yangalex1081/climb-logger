@@ -288,6 +288,8 @@ The host produces every deliverable from the production DB:
 
 **Deadline: Monday, November 30, 11:59pm. No late submissions.** Internal deadline is **Sunday Nov 29**; the official day is slack only. The handout is the Milestone 4 PDF — drop it in `docs/Milestone_4.pdf` next to M1 and M2.
 
+**The report is [`docs/REPORT.md`](docs/REPORT.md)** — one document, one section per part of the handout (1 database design, 2a–2d database programming, 3 database-level security, 4 application-level security). Alex's parts (2b, 2c, 4 and the accounts-and-gear part of 2d) are written. Everyone else fills in their own parts where the bold notes say, moving their text over from their draft file. Part 5, the peer evaluation, is individual and not in the report.
+
 ### Decisions (confirm in the group chat on Tue Nov 24)
 
 - **Stack: PHP 8 + PDO, served by XAMPP's Apache, plain HTML/CSS/JS.** Everyone already runs XAMPP, the course's hosting guide is written for Apache + ngrok, and PHP's `password_hash` and `$_SESSION` cover the security requirements with no new tooling. Details in [`app/README.md`](app/README.md).
@@ -369,7 +371,7 @@ Tick your own boxes (`- [ ]` → `- [x]`) in the same commit as the work, so thi
 - [x] `accounts/profile_edit.php` — Edit profile (Update) — Wed Nov 25, 11:59pm
 - [x] `gear/add.php` — Add gear (Add; shows the purchase-date trigger's message) — Wed Nov 25, 11:59pm
 - [x] `gear/retire.php` + `gear/remove.php` — Retire gear (Update: set `RetiredDate`) and remove gear (Delete: a copy entered by mistake) — Wed Nov 25, 11:59pm
-- [ ] Report §2b, §2c, §4 + §2d paragraph and snippet, sent to Kushaal — Sat Nov 28, 12:00pm
+- [x] Report §2b, §2c, §4 + §2d paragraph and snippet, in [`docs/REPORT.md`](docs/REPORT.md) — Sat Nov 28, 12:00pm
 - [ ] Fresh-clone deploy test, following `app/README.md` word for word — Sat Nov 28, 12:00pm
 
 **Chenyue**
