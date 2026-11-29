@@ -60,7 +60,7 @@ There are two kinds of database, and the difference matters:
 
 Production lives on the host's laptop, so **nobody else connects to it directly** — there is no shared server, and we are not opening MySQL to the network. Everyone else works against their own local DB and shares work by pushing `.sql` files. The only path from your machine into production is: commit → push → host pulls → host runs `reset.sh`.
 
-**Milestone 4 keeps this model.** The final app has to run against **one shared database** that several users hit at the same time — the M4 spec says four synced local copies do not count. The host's laptop is that one database: it runs the app on Apache and the database on MySQL, and shares the app publicly with `ngrok http 80` (the course's XAMPP hosting guide). Everyone who opens the ngrok link — from any browser, laptop or phone — reads and writes the same database at the same time. Your local XAMPP database stays the disposable sandbox you build and test against; nobody connects to the host's MySQL directly. **Who hosts is still open** — see [Milestone 4](#milestone-4--final-deliverable).
+**Milestone 4 keeps this model.** The final app has to run against **one shared database** that several users hit at the same time — the M4 spec says four synced local copies do not count. The host's laptop is that one database: it runs the app on Apache and the database on MySQL, and shares the app publicly with `ngrok http 80` (the course's XAMPP hosting guide). Everyone who opens the ngrok link — from any browser, laptop or phone — reads and writes the same database at the same time. Your local XAMPP database stays the disposable sandbox you build and test against; nobody connects to the host's MySQL directly. **Kushaal hosts** — see [Host for Milestone 4](#host-for-milestone-4).
 
 ## Setup
 
@@ -292,7 +292,7 @@ The host produces every deliverable from the production DB:
 
 - **Stack: PHP 8 + PDO, served by XAMPP's Apache, plain HTML/CSS/JS.** Everyone already runs XAMPP, the course's hosting guide is written for Apache + ngrok, and PHP's `password_hash` and `$_SESSION` cover the security requirements with no new tooling. Details in [`app/README.md`](app/README.md).
 - **Hosting: one teammate's laptop, via XAMPP + ngrok** — the setup in the course's *XAMPP Hosting Guide*. That laptop runs Apache (the app) and MySQL (the single shared database), and `ngrok http 80` gives everyone a public link to the same running app. Free, no new accounts beyond ngrok, and the M3 triggers already run on XAMPP's MariaDB. Free cloud MySQL was ruled out: Aiven's free MySQL plan closed to new services on Nov 6, and TiDB and free shared hosts do not support triggers.
-- **Host: still open — decide in the chat today.** Pick whoever's laptop will reliably be on, charged and online for the Nov 28 test and the grading window. The host's jobs are listed under [Host for Milestone 4](#host-for-milestone-4).
+- **Host: Kushaal** (decided in the group chat). Kushaal's laptop has to be on, charged and online for the integration test and the grading window. The host's jobs are listed under [Host for Milestone 4](#host-for-milestone-4).
 - **Passwords: `USER` gets `PasswordHash VARCHAR(255) NOT NULL`.** The app cannot authenticate without it. Alex changes `docs/schema.md` first, then `db/schema/01_users_gear.sql`, then seeds every user with a bcrypt hash of the demo password `climb123`. Chenyue redoes `docs/erd.png` to match, because the report needs the *final* ERD and schema statements.
 
 ### What the grader checks, and who covers it
@@ -324,7 +324,7 @@ Everyone submits the **peer evaluation** form individually by Nov 29 — the lin
 
 ### Host for Milestone 4
 
-**Who: open — decide in the group chat on Tue Nov 24.** Whoever it is:
+**Who: Kushaal.** The host's jobs:
 
 1. Keeps XAMPP (Apache + MySQL) working and the repo pulled: `git pull && ./db/reset.sh`, zero errors, after each round of pushes.
 2. Links the app into Apache's `htdocs` (steps in [`app/README.md`](app/README.md#running-it)) and checks it loads at <http://localhost/climb/>.
@@ -358,7 +358,7 @@ Tick your own boxes (`- [ ]` → `- [x]`) in the same commit as the work, so thi
 
 **Group**
 
-- [ ] **Host chosen** and named in this README — **Tue Nov 24**
+- [x] **Host chosen** and named in this README: Kushaal — **Tue Nov 24**
 - [ ] **Integration call:** full walkthrough over the host's ngrok link + concurrency test with screenshots (see below) — **Sat Nov 28, afternoon**
 - [ ] **Everyone has read the assembled report** — **Sun Nov 29**
 
@@ -366,9 +366,9 @@ Tick your own boxes (`- [ ]` → `- [x]`) in the same commit as the work, so thi
 
 - [x] `PasswordHash` column (`schema.md` → schema → seed) and AUTO_INCREMENT IDs on USER, GEAR, USER_GEAR — Tue Nov 24 (`655f54b`)
 - [x] App skeleton: login, sign up, log out, layout + tab bar, a placeholder page in every folder, `app/README.md` run instructions — **Tue Nov 24, 11:59pm**, the only deadline others wait on (`655f54b`)
-- [ ] `accounts/profile_edit.php` — Edit profile (Update) — Wed Nov 25, 11:59pm
-- [ ] `gear/add.php` — Add gear (Add; shows the purchase-date trigger's message) — Wed Nov 25, 11:59pm
-- [ ] Retire gear (Update: set `RetiredDate`) and remove gear (Delete: a copy entered by mistake) — Wed Nov 25, 11:59pm
+- [x] `accounts/profile_edit.php` — Edit profile (Update) — Wed Nov 25, 11:59pm
+- [x] `gear/add.php` — Add gear (Add; shows the purchase-date trigger's message) — Wed Nov 25, 11:59pm
+- [x] `gear/retire.php` + `gear/remove.php` — Retire gear (Update: set `RetiredDate`) and remove gear (Delete: a copy entered by mistake) — Wed Nov 25, 11:59pm
 - [ ] Report §2b, §2c, §4 + §2d paragraph and snippet, sent to Kushaal — Sat Nov 28, 12:00pm
 - [ ] Fresh-clone deploy test, following `app/README.md` word for word — Sat Nov 28, 12:00pm
 
@@ -395,7 +395,7 @@ The screens and database grants passed local testing with the shared app skeleto
 - [ ] §2d paragraph and snippet, plus everyone's §2d compiled — Sat Nov 28, 12:00pm
 - [ ] Report assembled from everyone's sections and **submitted** — Sun Nov 29, 11:59pm
 
-**Host** (whoever is chosen)
+**Host** (Kushaal)
 
 - [ ] ngrok installed; app reachable at the ngrok link from a teammate's laptop — Wed Nov 25, 11:59pm
 - [ ] Pulled everyone's work, `./db/reset.sh` clean, `grants.sql` applied, `APP_DB_USER=climb_app`, `APP_DEBUG=0` — Fri Nov 27, 11:59pm

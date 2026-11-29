@@ -1,6 +1,6 @@
 # Climb Logger -- Web App
 
-The Milestone 4 app. **Platform: mobile-first web app** (decided in Milestone 2). **Stack: PHP 8 + PDO, served by XAMPP's Apache, plain HTML/CSS/JS** — to be confirmed in the group chat on Tue Nov 24. All four of us already run XAMPP, the course's hosting guide is written for Apache + ngrok, and PHP's `password_hash` / `$_SESSION` cover the security requirements with no extra tooling. **Hosting:** one teammate's laptop runs the app and the single shared database, and shares the app with `ngrok http 80`; who that is is still open. See [`../docs/ui.md`](../docs/ui.md) for the screens, Figma links, navigation and validation rules, and the [Milestone 4 section of the main README](../README.md#milestone-4--final-deliverable) for who does what and when.
+The Milestone 4 app. **Platform: mobile-first web app** (decided in Milestone 2). **Stack: PHP 8 + PDO, served by XAMPP's Apache, plain HTML/CSS/JS** — to be confirmed in the group chat on Tue Nov 24. All four of us already run XAMPP, the course's hosting guide is written for Apache + ngrok, and PHP's `password_hash` / `$_SESSION` cover the security requirements with no extra tooling. **Hosting:** one teammate's laptop runs the app and the single shared database, and shares the app with `ngrok http 80`. **Kushaal is the host.** See [`../docs/ui.md`](../docs/ui.md) for the screens, Figma links, navigation and validation rules, and the [Milestone 4 section of the main README](../README.md#milestone-4--final-deliverable) for who does what and when.
 
 ## Status
 
