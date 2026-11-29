@@ -1,6 +1,6 @@
 <?php
 // Profile -- Owner: Alex. Queries 4-5 in db/queries/alex.sql.
-// Age is worked out from DOB, never stored. Edit profile lands by Nov 25.
+// Age is worked out from DOB, never stored. Editing is accounts/profile_edit.php.
 require_once __DIR__ . '/../includes/bootstrap.php';
 $userId = require_login();
 
@@ -44,6 +44,7 @@ page_start('Profile', 'more');
         <dt>Wingspan</dt><dd><?= shown($u['Wingspan'], ' cm') ?></dd>
         <dt>Ape index</dt><dd><?= $u['ApeIndex'] === null ? '—' : sprintf('%+d cm', (int) $u['ApeIndex']) ?></dd>
     </dl>
+    <p><a class="button secondary" href="<?= e(url('accounts/profile_edit.php')) ?>">Edit profile</a></p>
 </section>
 
 <section class="card">
