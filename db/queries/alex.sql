@@ -162,6 +162,22 @@ UPDATE USER_GEAR
 SET RetiredDate = '2026-11-07'
 WHERE UserGearID = 21 AND RetiredDate IS NULL;
 
+-- 16. The Retire gear screen: one copy, only if it belongs to the logged-in
+-- climber (UserID 13 here), so changing the ID in the URL finds nothing.
+SELECT ug.UserGearID, ug.PurchaseDate, ug.RetiredDate,
+       g.GearType, g.Brand, g.Model
+FROM USER_GEAR AS ug
+JOIN GEAR AS g ON g.GearID = ug.GearID
+WHERE ug.UserGearID = 21 AND ug.UserID = 13;
+
+-- ---------------------------------------------------------------------------
+-- Remove gear
+-- ---------------------------------------------------------------------------
+-- 17. Delete a copy entered by mistake (retiring is for gear really owned).
+-- Scoped to the owner. The GEAR catalog row stays for other climbers.
+DELETE FROM USER_GEAR
+WHERE UserGearID = 22 AND UserID = 13;
+
 -- ---------------------------------------------------------------------------
 -- Clean up the demo rows, children before parents, so the sample DB is
 -- left exactly as reset.sh built it.
