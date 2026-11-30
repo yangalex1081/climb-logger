@@ -288,7 +288,7 @@ The host produces every deliverable from the production DB:
 
 **Deadline: Monday, November 30, 11:59pm. No late submissions.** Internal deadline is **Sunday Nov 29**; the official day is slack only. The handout is the Milestone 4 PDF — drop it in `docs/Milestone_4.pdf` next to M1 and M2.
 
-**The report is [`docs/REPORT.md`](docs/REPORT.md)** — one document, one section per part of the handout (1 database design, 2a–2d database programming, 3 database-level security, 4 application-level security). Alex's parts (2b, 2c, 4 and the accounts-and-gear part of 2d) are written. Everyone else fills in their own parts where the bold notes say, moving their text over from their draft file. Part 5, the peer evaluation, is individual and not in the report.
+**The report is [`docs/REPORT.md`](docs/REPORT.md)** — one document, one section per part of the handout (1 database design, 2a–2d database programming, 3 database-level security, 4 application-level security). All parts are written: the Markdown is the source, and [`docs/Climb-Logger-Final-Report.pdf`](docs/Climb-Logger-Final-Report.pdf) is the PDF built from it for submission. Edit the Markdown and rebuild the PDF; do not edit the PDF by hand. Part 5, the peer evaluation, is individual and not in the report.
 
 ### Decisions (confirm in the group chat on Tue Nov 24)
 
@@ -380,34 +380,35 @@ Tick your own boxes (`- [ ]` → `- [x]`) in the same commit as the work, so thi
 - [x] `sessions/` screens done, including sort by date + **CSV export**, and New Session saved with its first attempt in one transaction — Wed Nov 25, 11:59pm
 - [x] `docs/erd.png` redone with `PasswordHash` — Fri Nov 27, 11:59pm
 - [x] Report §1 (ERD + schema statements) + §2d paragraph and snippet, in [`docs/REPORT.md`](docs/REPORT.md) — Sat Nov 28, 12:00pm
-- [ ] Concurrency test write-up (two browsers + two laptops, screenshots) — Sat Nov 28, at the call
+- [x] Concurrency test write-up, run locally (in §2c and §2d of the report) — Sat Nov 28; the run over the ngrok link is the group's Integration call box
 
 **Peijie**
 
-The screens and database grants passed local testing with the shared app skeleton. See the [module validation notes](app/locations/README.md#validation-completed-on-november-25-2026). The [report draft](db/security/REPORT.md) covers §2a, §3 and §2d. Section 2a still needs the final host and URL.
+The screens and database grants passed local testing with the shared app skeleton. See the [module validation notes](app/locations/README.md#validation-completed-on-november-25-2026). The [report draft](db/security/REPORT.md) covers §2a, §3 and §2d; all three are now in the final report.
 
 - [x] `db/security/grants.sql` pushed: `climb_app` (SELECT, INSERT, UPDATE, DELETE on the 11 tables only) + one account per developer — Wed Nov 25, 11:59pm
 - [x] `locations/` + `problems/` screens done, including **search by name + filter by type** — Wed Nov 25, 11:59pm
-- [ ] Report §2a, §3 + §2d paragraph and snippet, sent to Kushaal — Sat Nov 28, 12:00pm
+- [x] Report §2a, §3 + §2d paragraph and snippet, in [`docs/REPORT.md`](docs/REPORT.md) — Sat Nov 28, 12:00pm
 
 **Kushaal**
 
-- [ ] `home/` + `goals/` screens done — Wed Nov 25, 11:59pm
-- [ ] Report template with the five section headings, ready for the others to drop into — Sat Nov 28, 12:00pm
-- [ ] §2d paragraph and snippet, plus everyone's §2d compiled — Sat Nov 28, 12:00pm
-- [ ] Report assembled from everyone's sections and **submitted** — Sun Nov 29, 11:59pm
+- [x] `home/` + `goals/` screens done — Wed Nov 25, 11:59pm (`1773e0b`, merged in PR #1)
+- [x] Report template with the five section headings, ready for the others to drop into — Sat Nov 28, 12:00pm
+- [x] §2d paragraph and snippet, plus everyone's §2d compiled — Sat Nov 28, 12:00pm
+- [x] Report assembled from everyone's sections ([`docs/Climb-Logger-Final-Report.pdf`](docs/Climb-Logger-Final-Report.pdf))
+- [ ] Report **submitted** — **Mon Nov 30, 11:59pm** (no late submissions)
 
 **Host** (Kushaal)
 
-- [ ] ngrok installed; app reachable at the ngrok link from a teammate's laptop — Wed Nov 25, 11:59pm
-- [ ] Pulled everyone's work, `./db/reset.sh` clean, `grants.sql` applied, `APP_DB_USER=climb_app`, `APP_DEBUG=0` — Fri Nov 27, 11:59pm
+- [x] ngrok installed; app reachable at the ngrok link from a teammate's laptop — Wed Nov 25, 11:59pm (<https://outpost-slicer-renounce.ngrok-free.dev/climb/>, checked Nov 30)
+- [x] Pulled everyone's work, `./db/reset.sh` clean, `grants.sql` applied, `APP_DB_USER=climb_app`, `APP_DEBUG=0` — Fri Nov 27, 11:59pm
 
 **Everyone, individually**
 
-- [ ] Alex — peer evaluation submitted — Sun Nov 29, 11:59pm
-- [ ] Chenyue — peer evaluation submitted — Sun Nov 29, 11:59pm
-- [ ] Peijie — peer evaluation submitted — Sun Nov 29, 11:59pm
-- [ ] Kushaal — peer evaluation submitted — Sun Nov 29, 11:59pm
+- [ ] Alex — peer evaluation submitted — **Mon Nov 30, 11:59pm** (the form closes for good)
+- [ ] Chenyue — peer evaluation submitted — **Mon Nov 30, 11:59pm** (the form closes for good)
+- [ ] Peijie — peer evaluation submitted — **Mon Nov 30, 11:59pm** (the form closes for good)
+- [ ] Kushaal — peer evaluation submitted — **Mon Nov 30, 11:59pm** (the form closes for good)
 
 Thanksgiving (Nov 26–27) has no deadlines except the ERD and the host's setup, both small. If your screens slip past Wednesday, use those two days and say so in the chat — but no new features after Wednesday.
 

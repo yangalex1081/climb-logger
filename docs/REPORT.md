@@ -7,7 +7,7 @@
 | Peijie Ma | pm3688 | LOCATION, PROBLEM, TAG, PROBLEM_TAG · location and problem screens · database accounts |
 | Kushaal Latupalli | krl6958 | GRADE, GOAL · home, trends and goal screens · host |
 
-Climb Logger is a mobile-first web app for tracking climbing sessions, attempts, goals and gear, built on the MariaDB database designed in Milestones 1–3. The code is in the repository: `db/` holds the SQL and `app/` holds the web app.
+Climb Logger is a mobile-first web app for tracking climbing sessions, attempts, goals and gear, built on the MariaDB database designed in Milestones 1–3. The code is in the team repository (<https://github.com/yangalex1081/climb-logger>): `db/` holds the SQL and `app/` holds the web app.
 
 ## 1 Database design
 
@@ -32,21 +32,19 @@ Climb Logger is a mobile-first web app for tracking climbing sessions, attempts,
 
 ### 1b Final tables in schema statements
 
-The primary key is the first attribute of each table (underlined in the PDF); `@` marks a foreign key.
+Underlining marks a primary key. The `@` prefix marks a foreign key.
 
-```
-USER(UserID, Username, FirstName, LastName, Phone, Email, PasswordHash, DOB, Weight, Height, Wingspan)
-LOCATION(LocationID, Name, LocationType, Street, City, State, Country, Phone, Email)
-GRADE(GradeID, VScale, YDS, FrenchGrade)
-PROBLEM(ProblemID, @LocationID, @GradeID, Name, Style, Colour, SetDate, RemovedDate)
-TAG(TagID, TagName)
-PROBLEM_TAG(@ProblemID, @TagID)                  -- composite primary key
-SESSION(SessionID, @UserID, @LocationID, SessionDate, Feeling, SessionNotes)
-ATTEMPT(AttemptID, @SessionID, @ProblemID, AttemptNumber, Outcome, AttemptNotes)
-GEAR(GearID, GearType, Brand, Model, Cost)
-USER_GEAR(UserGearID, @GearID, @UserID, PurchaseDate, RetiredDate)
-GOAL(GoalID, @UserID, @GradeID, TargetStyle, TargetDate, Status, AchievedDate, CreatedAt)
-```
+<pre><code>USER(<u>UserID</u>, Username, FirstName, LastName, Phone, Email, PasswordHash, DOB, Weight, Height, Wingspan)
+LOCATION(<u>LocationID</u>, Name, LocationType, Street, City, State, Country, Phone, Email)
+GRADE(<u>GradeID</u>, VScale, YDS, FrenchGrade)
+PROBLEM(<u>ProblemID</u>, @LocationID, @GradeID, Name, Style, Colour, SetDate, RemovedDate)
+TAG(<u>TagID</u>, TagName)
+PROBLEM_TAG(<u>@ProblemID</u>, <u>@TagID</u>)
+SESSION(<u>SessionID</u>, @UserID, @LocationID, SessionDate, Feeling, SessionNotes)
+ATTEMPT(<u>AttemptID</u>, @SessionID, @ProblemID, AttemptNumber, Outcome, AttemptNotes)
+GEAR(<u>GearID</u>, GearType, Brand, Model, Cost)
+USER_GEAR(<u>UserGearID</u>, @GearID, @UserID, PurchaseDate, RetiredDate)
+GOAL(<u>GoalID</u>, @UserID, @GradeID, TargetStyle, TargetDate, Status, AchievedDate, CreatedAt)</code></pre>
 
 Two composite attributes from Milestone 1 are stored as separate columns because the app queries their parts separately: `USER.Name` as FirstName and LastName, and `LOCATION.Address` as Street, City, State and Country.
 
@@ -55,30 +53,32 @@ Changes since Milestone 3:
 - `USER.PasswordHash` added.
 - The surrogate keys of USER, GEAR, USER_GEAR, SESSION and ATTEMPT are now `AUTO_INCREMENT`, so the app never picks an ID itself. Working out `MAX(ID) + 1` in the app would give two climbers the same ID if they saved at the same moment. The seed data keeps its IDs; new rows continue after the highest one.
 
-The full CREATE TABLE statements are in `db/schema/` and in `COMMANDS.sql`.
+The full CREATE TABLE statements are in `db/schema/`.
 
 ## 2 Database programming
 
 ### 2a Where the database is hosted
 
-**[Peijie: where the database is hosted. Draft in `db/security/REPORT.md`; the host is Kushaal.]**
+The shared database runs on the XAMPP MariaDB installation on Kushaal Latupalli's Mac. Apache runs the PHP application on the same laptop. Users reach the application through the host's ngrok URL, which forwards HTTP to Apache, and the application reaches MariaDB through XAMPP's local Unix socket. MySQL itself is never exposed to the Internet. Every user's requests therefore read and write the same single database, while developers keep separate local copies only for development.
 
 ### 2b Where the app is hosted
 
 Climb Logger is a mobile-first web app written in **PHP 8 with PDO**, with plain HTML, CSS and a few lines of JavaScript. There is no framework and nothing to install besides XAMPP.
 
-The app runs on **Apache from XAMPP, on Kushaal's laptop**, the same laptop that runs the shared MariaDB database (§2a). Kushaal shares it publicly with **ngrok** (`ngrok http 80`), which gives an `https://…ngrok…` address that forwards to Apache. Anyone with that link, on a phone or laptop, uses the same running app and therefore the same single database. MySQL itself is never exposed to the Internet: only the web app is, and the app talks to MariaDB on `localhost`.
+Apache and PHP run on the same Mac as the shared MariaDB database (§2a). ngrok forwards requests for the `/climb/` app to Apache on loopback port 80. Anyone with the link, on a phone or laptop, uses the same running app and therefore the same database.
+
+Public app URL: <https://outpost-slicer-renounce.ngrok-free.dev/climb/>
 
 Deployment environment needed to run the project:
 
 | Component | Version we used | Notes |
 | --- | --- | --- |
-| XAMPP | 8.0.28 | Bundles everything below; macOS or Windows |
-| Apache | 2.4.56 | Serves `app/`; must allow `.htaccess` (`AllowOverride All`, XAMPP's default) |
-| PHP | 8.0.28 | Needs the `pdo_mysql` extension, enabled in XAMPP by default |
-| MariaDB | 10.4.28 | XAMPP's "MySQL"; enforces our CHECK constraints and triggers |
+| XAMPP | 8.4.28-0 | Bundles everything below; macOS or Windows |
+| Apache | 2.4.71 | Serves `app/`; must allow `.htaccess` (`AllowOverride All`, XAMPP's default) |
+| PHP | 8.4.28 | Needs the `pdo_mysql` extension, enabled in XAMPP by default |
+| MariaDB | 10.11.19 | XAMPP's "MySQL"; enforces our CHECK constraints and triggers |
 | Bash | macOS Terminal, or Git Bash on Windows | Runs `db/reset.sh`, which builds the database |
-| ngrok | any current version | Only on the host, only to share the app publicly |
+| ngrok | 3.39.13 | Only on the host, only to share the app publicly |
 
 Each developer also runs the same stack locally against their own copy of the database while building. Those copies are for development only; the app that users and graders reach is the host's.
 
@@ -90,10 +90,10 @@ These steps start from a fresh copy of the repository and end with the app open 
 
 **2. Give MySQL's root account a password.** XAMPP ships with a blank one. In phpMyAdmin (<http://localhost/phpmyadmin>) open *User accounts*, then `root`@`localhost`, then *Edit privileges*, then *Change password*.
 
-**3. Get the code.**
+**3. Get the code.** Use a GitHub account with access to the team repository.
 
 ```bash
-git clone <repository URL> climb-logger
+git clone https://github.com/yangalex1081/climb-logger.git climb-logger
 cd climb-logger
 ```
 
@@ -111,7 +111,7 @@ Open `.env` and set `DB_PASSWORD` to the root password from step 2. Leave the ot
 ./db/reset.sh
 ```
 
-This creates the `climb_logger` database and imports `db/schema/`, then `db/seed/`, then `db/advanced/` (our triggers and CHECK constraints). It must finish with `SUCCESS` and no errors. It finds XAMPP's `mysql` client on its own; if it cannot, set `MYSQL_BIN` in `.env` to the folder that contains `mysql`.
+This creates the `climb_logger` database and imports `db/schema/`, then `db/seed/`, then `db/advanced/` (our triggers and CHECK constraints). It drops any existing database with the name set in `.env`, so run it on a fresh or disposable copy, and confirm that it finishes with `SUCCESS`. It finds XAMPP's `mysql` client on its own; if it cannot, set `MYSQL_BIN` in `.env` to the folder that contains `mysql`.
 
 **6. Put the app under Apache.** Link the `app/` folder into Apache's `htdocs` instead of copying it. Only `app/` is then served, while `.env` stays one level up, outside the web root, where the app reads it. Never copy the whole repository into `htdocs`, because that would publish `.env` and its password.
 
@@ -136,7 +136,29 @@ sudo /Applications/XAMPP/xamppfiles/xampp restartapache
 
 1. Create the restricted accounts from §3: run `php db/security/prepare_grants.php` (it writes `db/security/grants.local.sql` with random passwords, ignored by Git), then import that file as root with XAMPP's `mysql` client.
 2. In `.env`, set `APP_DB_USER=climb_app` and `APP_DB_PASSWORD` to its password from that file, and set `APP_DEBUG=0` so visitors never see SQL errors. Keep `DB_USER=root`, because `db/reset.sh` needs it to rebuild the database.
-3. Install ngrok from <https://ngrok.com>, connect it once with the auth token from its dashboard, then run `ngrok http 80`. Share the `https://` address it prints with `/climb/` added on the end. The free address changes whenever ngrok restarts.
+3. Install ngrok from <https://ngrok.com> and connect it once with the auth token from its dashboard.
+4. Save the traffic policy below as `ngrok-policy.json` in the repository root. It answers 404 for any request outside the app's `/climb/` paths. The `expressions` entry is one long line; keep it that way.
+
+```json
+{
+  "on_http_request": [
+    {
+      "expressions": [
+        "!req.url.path.matches('^/climb(/([A-Za-z0-9_][A-Za-z0-9_.-]*/)*([A-Za-z0-9_][A-Za-z0-9_.-]*)?)?$')"
+      ],
+      "actions": [
+        { "type": "custom-response", "config": { "status_code": 404, "body": "Not found" } }
+      ]
+    }
+  ]
+}
+```
+
+5. From the repository root, start ngrok, then open the `https://` address it prints with `/climb/` added on the end:
+
+   ```bash
+   ngrok http http://127.0.0.1:80 --inspect=false --traffic-policy-file ./ngrok-policy.json
+   ```
 
 **Without Apache.** For a quick local check, PHP's built-in server also runs the app (`/Applications/XAMPP/xamppfiles/bin/php` on macOS, `C:\xampp\php\php.exe` on Windows):
 
@@ -144,7 +166,7 @@ sudo /Applications/XAMPP/xamppfiles/xampp restartapache
 php -S localhost:8000 -t app
 ```
 
-Then open <http://localhost:8000/>. Sharing through ngrok needs Apache.
+Then open <http://localhost:8000/>. The shared deployment described above uses Apache.
 
 **Troubleshooting.**
 
@@ -155,6 +177,10 @@ Then open <http://localhost:8000/>. Sharing through ngrok needs Apache.
 | `Access denied for user` | The password in `.env` does not match MySQL's. |
 | "This form expired" | The page sat open past the login session. Reload it and submit again. |
 | An account you signed up with no longer logs in | `reset.sh` rebuilds the database from the seed data, so accounts created in the app are removed. Seed accounts always work. |
+
+**Deployment verification.** Through the public ngrok link, every screen (Home, Progress Trends, Sessions, Session Detail, Locations, Problem Detail, Goals, Create Goal, Profile, My Gear and Add Gear) loaded with data and no errors. Requests for `/climb/.env` and the `includes/` folder were refused. The host configuration uses the limited `climb_app` account with debug mode disabled.
+
+Chenyue's separate local concurrency test used PHP 8.3 with eight workers, MariaDB 10.11 and the limited app account. Two users saved sessions simultaneously; each received a distinct session ID and saw only their own session in history, and opening the other user's session returned HTTP 404. Twelve simultaneous saves for one session and problem all succeeded, producing attempt numbers 1 through 13 with no duplicates or gaps (including the original attempt). The public-link checks covered page loads; the simultaneous writes were verified in the local test environment.
 
 ### 2d Advanced SQL used by the app
 
@@ -273,15 +299,133 @@ Source files: `app/sessions/attempt_add.php`, `attempt_delete.php`, `attempt_edi
 
 #### Locations and problems (Peijie)
 
-**[Peijie: how the locations and problems pages use the CHECKs, with a snippet. Draft in `db/security/REPORT.md`.]**
+My pages use the three CHECK constraints in `db/advanced/peijie.sql`. The location form writes LocationType, the problem form writes Style, and the SetDate and RemovedDate inputs reach the date-order CHECK.
+
+| Advanced SQL | Rule it protects | App feature that uses it |
+| --- | --- | --- |
+| `chk_location_type` (CHECK) | LocationType is gym or outdoor crag | **Add Location**, **Edit Location** |
+| `chk_problem_style` (CHECK) | Style is boulder, sport or trad | **Add Problem**, **Edit Problem** |
+| `chk_problem_dates` (CHECK) | A problem cannot be removed before it was set | **Add Problem**, **Edit Problem** |
+
+A rejected write stays on the form and shows the database's error message. For example, submitting a removal date earlier than the set date produced the `chk_problem_dates` error and did not save the problem, and invalid location types and problem styles were rejected by `chk_location_type` and `chk_problem_style`.
+
+**Saving a problem and its tags is one transaction.** If any tag link fails, the problem and all its new links are rolled back, so a form is never partly saved. The problem form uses this catch block:
+
+```php
+} catch (PDOException $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    $error = loc_database_error($e);
+}
+```
+
+The helper uses the shared `db_error_message()`. It shows a readable explanation of a rejected write, including the CHECK constraint's name, and the page escapes it before display. With `APP_DEBUG=0` it never exposes SQL connection details or a stack trace:
+
+```php
+function loc_database_error(PDOException $error): string
+{
+    return db_error_message($error);
+}
+// In the form: loc_error($error) calls the shared, escaped form_error().
+```
+
+Source files: `app/locations/_form.php`, `app/problems/_form.php` and `app/locations/_common.php`. The search and filter queries and the CRUD examples are in `db/queries/peijie.sql`.
+
+Validation on November 25, 2026 used PHP 8.2.12, MariaDB 10.4.32, all team schema, seed and advanced files, and the shared login, database, CSRF, error and layout helpers. All 54 integration checks passed with the limited app account. Thirteen additional browser views covered phone and desktop sizes, dark mode and the shared Problems navigation without horizontal overflow or JavaScript errors, and the real `db/reset.sh` completed successfully against the separate local database.
 
 #### Grades and goals (Kushaal)
 
-**[Kushaal: how the home, trends and goals pages use the GRADE and GOAL triggers and CHECKs, with a snippet.]**
+Home joins PROBLEM to GRADE to show the signed-in climber's best flashed or sent grade, and joins GOAL to GRADE to show active goal targets. Progress Trends uses the same GRADE table to chart sends over time on separate scales. The `chk_grade_scale` constraint keeps each GRADE row in one category: a boulder grade has a V-scale label, and a route grade has a YDS or French label, or both.
+
+| Advanced SQL | Rule it protects | App feature that uses it |
+| --- | --- | --- |
+| `trg_goal_bi_grade_style` (BEFORE INSERT on GOAL) | A boulder goal targets a V-scale grade; a sport or trad goal targets a route grade | **Create Goal** |
+| `trg_goal_bu_rules` (BEFORE UPDATE on GOAL) | The same rule when an edit changes the grade or style; CreatedAt never changes | **Update Goal** |
+| `trg_grade_bu_keep_scale` (BEFORE UPDATE on GRADE) | A grade that goals or problems use cannot switch between boulder and route scales | Protects **Home**, **Progress Trends** and **Goals** |
+| `chk_grade_scale` (CHECK) | Each grade is either a boulder grade or a route grade | **Home**, **Progress Trends** |
+| `chk_goal_style`, `chk_goal_status` (CHECK) | Valid style and status values | **Create Goal**, **Update Goal** |
+| `chk_goal_target_date` (CHECK) | The target date is on or after the creation date | **Create Goal**, **Update Goal** |
+| `chk_goal_achieved_date` (CHECK) | An achieved goal has an achieved date; other statuses leave it empty | **Update Goal** |
+
+Create Goal and Update Goal share one form, which filters the grade picker by climbing style. The triggers in `db/advanced/kushaal.sql` enforce the same rule when the app saves. If a submitted boulder goal uses a route grade, the trigger refuses the save with "GOAL grade must match the target style", and the form catches the error, keeps the entered values and shows the escaped message:
+
+```php
+// In app/goals/_form.php, after the INSERT or UPDATE inside the try block
+} catch (PDOException $exception) {
+    $error = db_error_message($exception);
+}
+
+// When rendering the form
+form_error($error);
+```
+
+Source files: `app/home/index.php`, `app/home/trends.php` and `app/goals/`. The matching SQL is in `db/queries/kushaal.sql`.
 
 ## 3 Database security at the database level
 
-**[Peijie: 3a whether the security is for developers or end users, 3b how access control is set up, and 3c the GRANT / REVOKE commands from `db/security/grants.sql`. Draft in `db/security/REPORT.md`.]**
+### 3a Who the security is for
+
+**The database-level security covers both developers and end users.**
+
+- **End users** (climbers using the app) never get a database account. Every one of them reaches the database only through the app, which connects as one limited account, `climb_app`. All climbers are one category of user, so they share that account, and the app then limits each climber to their own rows (§4).
+- **Developers** (the four of us) each have their own account, which can read every table but change only the tables that developer owns.
+
+### 3b How access control is set up
+
+The application connects as `climb_app`, not root. In `db/security/grants.sql`, this account receives SELECT, INSERT, UPDATE and DELETE on the eleven project tables. It does not receive CREATE, ALTER, DROP or GRANT OPTION, so even a bug in the app cannot change the schema or hand out privileges. An administrator account is used separately to build the schema, import seed data and apply the grants.
+
+Each developer has a separate account: `climb_alex`, `climb_chenyue`, `climb_peijie` and `climb_kushaal`. Developers can read all project data but can insert, update and delete only their own tables. For example, Peijie's account can write LOCATION, PROBLEM, TAG and PROBLEM_TAG, but cannot update the USER table or alter the schema. All five accounts are restricted to `localhost`.
+
+| Account | Who uses it | Read | Insert, update, delete | Schema changes |
+| --- | --- | --- | --- | --- |
+| `climb_app` | The web app, for every end user | All 11 tables | All 11 tables | None |
+| `climb_alex` | Alex | All tables | USER, GEAR, USER_GEAR | None |
+| `climb_chenyue` | Chenyue | All tables | SESSION, ATTEMPT | None |
+| `climb_peijie` | Peijie | All tables | LOCATION, PROBLEM, TAG, PROBLEM_TAG | None |
+| `climb_kushaal` | Kushaal | All tables | GRADE, GOAL | None |
+
+The versioned grants file contains replacement tokens rather than real passwords. The host runs `php db/security/prepare_grants.php` to create a private `grants.local.sql` with five different random passwords, then imports that file as an administrator. Git ignores `*.local.sql`, and the helper never overwrites an existing password file. The app's password stays in the host's untracked `.env` as `APP_DB_PASSWORD`, with `APP_DB_USER=climb_app`; the separate `DB_USER` and `DB_PASSWORD` values are used only by the administrator's reset script.
+
+These permissions were tested on a separate local MariaDB server. The application account could retrieve and change records, while CREATE TABLE and GRANT were rejected. A developer account could change its own location data but could not change USER or run ALTER TABLE. The prepared grants file could be imported twice without errors. The host's deployed app uses `climb_app`.
+
+### 3c Privilege commands
+
+These statements from `db/security/grants.sql` first reset the five accounts' privileges, then grant the intended ones.
+
+```sql
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'climb_app'@'localhost';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'climb_alex'@'localhost';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'climb_chenyue'@'localhost';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'climb_peijie'@'localhost';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'climb_kushaal'@'localhost';
+
+-- End users, through the app
+GRANT SELECT, INSERT, UPDATE, DELETE ON climb_logger.`USER` TO 'climb_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON climb_logger.LOCATION TO 'climb_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON climb_logger.GRADE TO 'climb_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON climb_logger.PROBLEM TO 'climb_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON climb_logger.TAG TO 'climb_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON climb_logger.PROBLEM_TAG TO 'climb_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON climb_logger.`SESSION` TO 'climb_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON climb_logger.ATTEMPT TO 'climb_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON climb_logger.GEAR TO 'climb_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON climb_logger.USER_GEAR TO 'climb_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON climb_logger.GOAL TO 'climb_app'@'localhost';
+
+-- Developers: read everything, change only their own tables
+GRANT SELECT ON climb_logger.* TO 'climb_alex'@'localhost', 'climb_chenyue'@'localhost',
+                                  'climb_peijie'@'localhost', 'climb_kushaal'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON climb_logger.`USER` TO 'climb_alex'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON climb_logger.GEAR TO 'climb_alex'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON climb_logger.USER_GEAR TO 'climb_alex'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON climb_logger.`SESSION` TO 'climb_chenyue'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON climb_logger.ATTEMPT TO 'climb_chenyue'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON climb_logger.LOCATION TO 'climb_peijie'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON climb_logger.PROBLEM TO 'climb_peijie'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON climb_logger.TAG TO 'climb_peijie'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON climb_logger.PROBLEM_TAG TO 'climb_peijie'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON climb_logger.GRADE TO 'climb_kushaal'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON climb_logger.GOAL TO 'climb_kushaal'@'localhost';
+```
 
 ## 4 Database security at the application level
 
