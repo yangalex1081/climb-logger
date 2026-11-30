@@ -1,0 +1,105 @@
+.goals-screen a:not(.button) {
+    color: var(--accent);
+}
+
+.goals-screen :is(select, input) {
+    background: var(--bg);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.goals-screen :is(select, input, button):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.goals-status {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--border);
+}
+
+.goals-status a {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    font-size: .75rem;
+    text-decoration: none;
+}
+
+.goals-status a + a {
+    border-left: 1px solid var(--border);
+}
+
+.goals-status a[aria-current] {
+    background: var(--surface);
+    font-weight: 600;
+}
+
+.goals-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+}
+
+.goals-filters button {
+    grid-column: 1 / -1;
+    justify-self: end;
+    color: var(--accent);
+    border-color: var(--accent);
+    font-size: inherit;
+}
+
+.goals-screen form label {
+    font-size: inherit;
+    font-weight: 500;
+}
+
+.goal-card h2 {
+    margin: 0;
+}
+
+.goal-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.goal-card-actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    text-decoration: none;
+}
+
+.goal-card-actions a:hover {
+    text-decoration: underline;
+}
+
+.goals-screen a.goal-delete-link {
+    color: var(--err-text);
+}
+
+.goal-form {
+    display: grid;
+    gap: 12px;
+}
+
+.goal-form input[readonly] {
+    background: var(--surface);
+    color: var(--muted);
+}
+
+.goal-form .goal-achieved-date[hidden] {
+    display: none;
+}
+
+.goal-form button {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 500;
+}
