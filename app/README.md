@@ -1,20 +1,14 @@
 # Climb Logger -- Web App
 
-The Milestone 4 app. **Platform: mobile-first web app** (decided in Milestone 2). **Stack: PHP 8 + PDO, served by XAMPP's Apache, plain HTML/CSS/JS** — to be confirmed in the group chat on Tue Nov 24. All four of us already run XAMPP, the course's hosting guide is written for Apache + ngrok, and PHP's `password_hash` / `$_SESSION` cover the security requirements with no extra tooling. **Hosting:** one teammate's laptop runs the app and the single shared database, and shares the app with `ngrok http 80`. **Kushaal is the host.** See [`../docs/ui.md`](../docs/ui.md) for the screens, Figma links, navigation and validation rules, and the [Milestone 4 section of the main README](../README.md#milestone-4--final-deliverable) for who does what and when.
+The Milestone 4 app. **Platform: mobile-first web app** (decided in Milestone 2). **Stack: PHP 8 + PDO, served by XAMPP's Apache, plain HTML, CSS and JavaScript**, with no framework. XAMPP's hosting guide is written for Apache + ngrok, and PHP's `password_hash` and `$_SESSION` cover the security requirements with no extra tooling. **Hosting:** Kushaal's laptop runs the app and the single shared database, and shares the app publicly through ngrok. See [`../docs/ui.md`](../docs/ui.md) for the screens, navigation and validation rules, and the [final report](../docs/Climb-Logger-Final-Report.pdf) for hosting, deployment and security.
 
 ## Status
 
-**The skeleton is in.** Log in, Sign up, Log out, More, Profile (read-only) and My Gear (read-only) work. At the skeleton's Nov 24 release, the other folders contained **placeholder pages** with example queries — replace your own with real screens. Seed users log in with the demo password `climb123`.
-
-**`USER` has a new `PasswordHash` column** (bcrypt, from PHP's `password_hash()`), and USER, GEAR and USER_GEAR IDs are now `AUTO_INCREMENT`. `git pull && ./db/reset.sh` before you start.
-
-**Locations and problems (Nov 25)**
-
-`locations/` and `problems/` use the shared login, layout and database helpers. Both modules support viewing, adding, updating and deleting records. The locations list supports name search and type filtering. The location detail page supports problem filters, and problem forms let users manage shared tags. See the [locations and problems guide](locations/README.md) for routes and local test results, and the [database accounts guide](../db/security/README.md) for host setup. Session creation and detail links become available when Chenyue's pages are in place.
+**Complete.** Every screen in the layout below works, with Retrieve, Add, Update and Delete on each person's tables. Seed users log in with the demo password `climb123`. The locations and problems area has its own notes in [`locations/README.md`](locations/README.md), and the database accounts are set up as described in [`../db/security/README.md`](../db/security/README.md).
 
 ## Layout and ownership
 
-Each person owns their folders. Only edit your own — same rule as `db/`. Shared files (`index.php`, `config.php`, `includes/`, `assets/`) are Alex's; if you need something changed there, ask.
+Each person owns their folders. The shared files (`index.php`, `config.php`, `includes/`, `assets/`) are Alex's.
 
 ```
 app/
@@ -30,12 +24,13 @@ app/
   assets/
     style.css, app.js    <- shared mobile-first styles; data-confirm="…" on delete forms   (Alex)
   accounts/              <- login, signup, logout, more, profile, profile_edit             (Alex)
-  gear/                  <- index (My Gear), add, retire                                  (Alex)
-  sessions/              <- index (history, sort, CSV export), new, detail, attempt_add, attempt_delete  (Chenyue)
+  gear/                  <- index (My Gear), add, retire, remove                          (Alex)
+  sessions/              <- index (history, sort, CSV export), new, detail, edit, delete,
+                            attempt_add, attempt_edit, attempt_delete                      (Chenyue)
   locations/             <- index (search + type filter), detail, add, edit, delete        (Peijie)
   problems/              <- detail, add, edit, delete, tags                                (Peijie)
   home/                  <- index (dashboard), trends                                     (Kushaal)
-  goals/                 <- index, add, edit                                              (Kushaal)
+  goals/                 <- index (status filter + sort), add, edit, delete               (Kushaal)
 ```
 
 Tab bar: **Home · Sessions · Problems · Goals · More** (More holds Profile, My Gear, Progress trends and Log out). Log in and Sign up have no tab bar.
@@ -57,9 +52,9 @@ No Apache? `/Applications/XAMPP/xamppfiles/bin/php -S localhost:8000 -t app` fro
 
 1. Do steps 1–5 above, with `APP_DB_USER` on the `climb_app` account and `APP_DEBUG=0` in `.env`.
 2. Install ngrok from <https://ngrok.com> and sign in once with the auth token from its dashboard.
-3. `ngrok http 80`, then share the `https://….ngrok…` link it prints, adding `/climb/` on the end.
-4. Anyone, anywhere, can now use the app — every one of them reads and writes the host's single database. The free link changes every time ngrok restarts, so post the new one each time.
-5. When done, stop ngrok and Apache (course guide, step 7).
+3. Save the traffic policy from step 8 of report §2c as `ngrok-policy.json` in the repo root, then run `ngrok http http://127.0.0.1:80 --inspect=false --traffic-policy-file ./ngrok-policy.json`. The policy answers 404 for anything outside `/climb/`.
+4. Open the `https://` address ngrok prints, adding `/climb/` on the end. Our host's address is <https://outpost-slicer-renounce.ngrok-free.dev/climb/>. Anyone, anywhere, can now use the app, and every one of them reads and writes the host's single database.
+5. When done, stop ngrok and Apache.
 
 ## Rules for every page
 
@@ -110,7 +105,7 @@ form_error($error);
 - `e()` around every value you print, so a climber's notes cannot inject HTML or script.
 - Every `<form method="post">` prints `csrf_field()`, and the page handling it calls `csrf_check()` first. Delete forms add `data-confirm="Delete this …?"`.
 - Wrap writes in `try { ... } catch (PDOException $e) { $error = db_error_message($e); }`. It shows our triggers' own messages (SQLSTATE `45000`) and turns CHECK, UNIQUE and foreign-key errors into plain sentences — show it on the form, do not crash. Those catches are the code snippets for report section 2d.
-- New rows: leave the ID column out of the `INSERT` and use `db()->lastInsertId()`. That needs `AUTO_INCREMENT` on the ID — LOCATION, PROBLEM, TAG, GRADE, GOAL, USER, GEAR and USER_GEAR have it; **SESSION and ATTEMPT do not yet (Chenyue)**.
+- New rows: leave the ID column out of the `INSERT` and use `db()->lastInsertId()`. Every table's surrogate ID is `AUTO_INCREMENT`.
 - A session and its first attempt, and any other multi-row save, go in one transaction (`db()->beginTransaction()` … `db()->commit()`, with `db()->rollBack()` in the `catch`), so rule 6 holds.
 - Queries come from `db/queries/<you>.sql` — copy them in, bind parameters, and keep the two in sync. A query the app needs that is not in your queries file yet goes there first.
 - Dates are `YYYY-MM-DD` (`<input type="date">` already sends that). Optional fields send `NULL`, not `''`.

@@ -178,9 +178,14 @@ Then open <http://localhost:8000/>. The shared deployment described above uses A
 | "This form expired" | The page sat open past the login session. Reload it and submit again. |
 | An account you signed up with no longer logs in | `reset.sh` rebuilds the database from the seed data, so accounts created in the app are removed. Seed accounts always work. |
 
-**Deployment verification.** Through the public ngrok link, every screen (Home, Progress Trends, Sessions, Session Detail, Locations, Problem Detail, Goals, Create Goal, Profile, My Gear and Add Gear) loaded with data and no errors. Requests for `/climb/.env` and the `includes/` folder were refused. The host configuration uses the limited `climb_app` account with debug mode disabled.
+**Deployment verification.** Through the public ngrok link, every screen (Home, Progress Trends, Sessions, Session Detail, Locations, Problem Detail, Goals, Create Goal, Profile, My Gear and Add Gear) loaded with data and no errors. Requests for `/climb/.env` and the `includes/` folder were refused. The host configuration uses the limited `climb_app` account with debug mode disabled. The four of us also walked through the app together over the public link in our integration call.
 
-Chenyue's separate local concurrency test used PHP 8.3 with eight workers, MariaDB 10.11 and the limited app account. Two users saved sessions simultaneously; each received a distinct session ID and saw only their own session in history, and opening the other user's session returned HTTP 404. Twelve simultaneous saves for one session and problem all succeeded, producing attempt numbers 1 through 13 with no duplicates or gaps (including the original attempt). The public-link checks covered page loads; the simultaneous writes were verified in the local test environment.
+**Several users at once, on the shared database.** On November 30 we repeated the concurrency test over the public ngrok link, against the host's database, from separate logins:
+
+- Two climbers, `yangalex` and `beta_ben`, pressed Save on a new session at the same moment. Both saves succeeded and received different session IDs (34 and 33) from `AUTO_INCREMENT`. Each climber's Session History showed only their own new session, and opening the other climber's session returned HTTP 404.
+- Eight logins as the same climber, like eight phones, then saved an attempt on the same session and problem at once. All eight saves succeeded, and Session Detail showed attempts #1 to #9 (#1 was the session's first attempt) with no duplicates or gaps, because Add Attempt locks the session row while it numbers the attempt (§2d).
+
+Both test sessions were then deleted through the app. Chenyue had run the same checks earlier on a local server (PHP 8.3 with eight workers, MariaDB 10.11 and the limited app account): there, twelve simultaneous saves were numbered 1 to 13 with no duplicates or gaps.
 
 ### 2d Advanced SQL used by the app
 
@@ -260,9 +265,11 @@ My pages rely on the three triggers in `db/advanced/chenyue.sql` and two CHECK c
 
 > Rule 6: a session must keep at least one attempt; delete the session instead
 
-Rule 9 works the same way. If tab A logs attempt 2 on a problem, tab B still shows Delete on attempt 1; the trigger refuses it with "Rule 9: only the latest attempt on a problem can be deleted (no gaps)". In both cases nothing changes and the climber stays on the session page.
+Rule 9 works the same way. If tab A logs attempt 2 on a problem, tab B still shows Delete on attempt 1; the trigger refuses it with "Rule 9: only the latest attempt on a problem can be deleted (no gaps)". In both cases nothing changes and the climber stays on the session page. If tab B tries to delete an attempt that tab A already removed, the page says "That attempt was already deleted, maybe in another tab." instead of showing an error.
 
-![Rule 9 message on Session Detail](screenshots/m4_sessions_rule9.png)
+<p class="figures"><img src="screenshots/m4_sessions_rule6.png" alt="Rule 6 message on Session Detail"> <img src="screenshots/m4_sessions_rule9.png" alt="Rule 9 message on Session Detail"></p>
+
+*Figure 2: a stale tab receives the rule 6 message (left) and the rule 9 message (right) on Session Detail.*
 
 **New Session and its first attempt are one transaction.** Because of rule 6 a session is never saved on its own. New Session only checks the location, date and feeling and keeps them as a draft; Add Attempt then inserts the SESSION row and its first ATTEMPT row in one transaction. If a trigger refuses the attempt, the rollback removes the new session too, so the database never holds an empty session:
 
@@ -293,7 +300,9 @@ try {
 }
 ```
 
-**Two people logging at once.** Rule 9 numbers attempts per session and problem, so two saves at the same moment could both read the same `MAX(AttemptNumber)`. Add Attempt prevents this by locking the session row with `SELECT … FOR UPDATE` inside the transaction: the second save waits until the first commits, then numbers after it. We tested this with the limited `climb_app` account: twelve simultaneous saves on the same session and problem all succeeded and were numbered 1 to 13 (after one existing attempt), with no duplicates or gaps. Two climbers saving a new session at the same moment got different SessionIDs from `AUTO_INCREMENT`, and each saw only their own session; opening the other's returned "not found".
+Each trigger raises `SIGNAL SQLSTATE '45000'` with a plain-English message, and the shared `db_error_message()` returns that message unchanged. For a CHECK failure it returns "That value is not allowed (chk_session_feeling)". The page escapes the text before showing it on the form, or as a flash message after a redirect. With `APP_DEBUG=0`, any other database error is shown only as "The database refused that change.", so SQL details and stack traces never reach the user.
+
+**Two people logging at once.** Rule 9 numbers attempts per session and problem, so two saves at the same moment could both read the same `MAX(AttemptNumber)`. Add Attempt prevents this by locking the session row with `SELECT … FOR UPDATE` inside the transaction: the second save waits until the first commits, then numbers after it. We tested this with the limited `climb_app` account, first locally and then over the public link on the shared database (§2c, "Several users at once"): every simultaneous save succeeded and the attempts were numbered with no duplicates or gaps. Two climbers saving a new session at the same moment got different SessionIDs from `AUTO_INCREMENT`, and each saw only their own session; opening the other's returned "not found".
 
 Source files: `app/sessions/attempt_add.php`, `attempt_delete.php`, `attempt_edit.php`, `edit.php`, `delete.php` and `_lib.php`. The matching SQL is Q2, Q5 and Q13–Q16 in `db/queries/chenyue.sql`.
 
