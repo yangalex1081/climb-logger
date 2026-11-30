@@ -77,3 +77,18 @@ button.link.danger-link { color: var(--err-text); }
 
 /* Let grid children shrink, so date inputs never push a card wider than the screen */
 form.card > *, .row > *, .row input { min-width: 0; }
+
+/* Square boxes, matching the Home and Goals screens: no rounded corners,
+   one bordered box per record, numbers left-aligned in the stat boxes. */
+.card, .notes, .segmented span, .flash { border-radius: 0; }
+ul.list.sessions { background: none; border: 0; border-radius: 0; }
+ul.list.sessions li,
+ul.list.sessions li:first-child {
+    background: var(--surface); border: 1px solid var(--border); margin-bottom: 12px;
+}
+.stats div {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 0;
+    text-align: left; padding: 10px 12px;
+}
+.stats strong { font-size: 1.6rem; }
+.stats span { color: var(--text); }
